@@ -27,6 +27,8 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=86400
 /marcus-boni-resume-en.pdf
   Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+/demos/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
 # Machine-readable files. Agents fetch these first and re-fetch them often, so
 # an hour of cache is worth more here than freshness — none of them changes

@@ -9,9 +9,35 @@ import { db, isFirebaseConfigured } from '@/lib/firebase'
 
 import { cloneDefaultContent, defaultSiteContent } from './defaults'
 import { ensureContentIds } from './ids'
-import type { SiteContent } from './types'
+import type { Project, SiteContent } from './types'
 
 const CONTENT_PATH = ['content', 'site'] as const
+
+/**
+ * Inherit default `home` visibility and `demo` media for projects stored in
+ * Firestore prior to those fields existing. Explicit values saved in `/admin`
+ * always win, and no `undefined` properties are ever attached (Firestore's
+ * `setDoc` rejects `undefined` values).
+ */
+function hydrateProjects(stored: Project[] | undefined, fallback: Project[]): Project[] {
+  if (!stored) return fallback
+  const byUrl = new Map(fallback.map((p) => [p.url.trim().toLowerCase(), p]))
+  const byTitle = new Map(fallback.map((p) => [p.title.trim().toLowerCase(), p]))
+  return stored.map((project) => {
+    const match =
+      byUrl.get(project.url.trim().toLowerCase()) ??
+      byTitle.get(project.title.trim().toLowerCase())
+    if (!match) return project
+    const next: Project = { ...project }
+    if (next.home === undefined && match.home !== undefined) {
+      next.home = match.home
+    }
+    if (next.demo === undefined && match.demo !== undefined) {
+      next.demo = structuredClone(match.demo)
+    }
+    return next
+  })
+}
 
 /**
  * Merge a (possibly partial) Firestore payload over the static defaults so the
@@ -23,7 +49,7 @@ export function mergeContent(partial: Partial<SiteContent> | undefined): SiteCon
   const fallback = cloneDefaultContent()
   return ensureContentIds({
     profile: { ...defaultSiteContent.profile, ...partial.profile },
-    projects: partial.projects ?? fallback.projects,
+    projects: hydrateProjects(partial.projects, fallback.projects),
     experience: partial.experience ?? fallback.experience,
     techStack: partial.techStack ?? fallback.techStack,
     socials: partial.socials ?? fallback.socials,

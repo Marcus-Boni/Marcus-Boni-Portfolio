@@ -18,12 +18,13 @@ import {
   Skeleton,
   TextArea,
   TextInput,
+  Toggle,
   focusRing,
 } from '@/admin/components/ui'
 import { isValidUrl, projectIssues } from '@/admin/lib/health'
 import { useSortable } from '@/admin/lib/use-sortable'
 import { makeId } from '@/content/ids'
-import type { Project } from '@/content/types'
+import type { Project, ProjectDemo } from '@/content/types'
 import { cn } from '@/lib/utils'
 
 function emptyProject(index: number): Project {
@@ -58,6 +59,33 @@ export function Projects() {
     update((d) => {
       const index = d.projects.findIndex((project) => project.id === id)
       if (index >= 0) d.projects[index] = { ...d.projects[index], ...patch }
+      return d
+    })
+
+  /** Updates optional demo fields while removing the key if cleared (Firestore rejects undefined). */
+  const setProjectDemo = (id: string, patch: Partial<ProjectDemo>) =>
+    update((d) => {
+      const index = d.projects.findIndex((project) => project.id === id)
+      if (index < 0) return d
+      const current = d.projects[index]
+      const nextDemo: ProjectDemo = {
+        video: current.demo?.video ?? '',
+        preview: current.demo?.preview ?? '',
+        poster: current.demo?.poster ?? '',
+        duration: current.demo?.duration ?? 0,
+        ...patch,
+      }
+      const hasAny =
+        Boolean(nextDemo.video.trim()) ||
+        Boolean(nextDemo.preview.trim()) ||
+        Boolean(nextDemo.poster.trim())
+      if (hasAny) {
+        d.projects[index] = { ...current, demo: nextDemo }
+      } else {
+        const rest = { ...current }
+        delete rest.demo
+        d.projects[index] = rest
+      }
       return d
     })
 
@@ -264,6 +292,16 @@ export function Projects() {
                           +{project.stack.length - 3}
                         </span>
                       )}
+                      {project.demo?.video && (
+                        <Badge tone="ember" title="Exibe preview em vídeo e player de demonstração.">
+                          demo
+                        </Badge>
+                      )}
+                      {project.home === false && (
+                        <Badge title="Fora da seção Trabalho da home; o dossiê e a API continuam usando.">
+                          só dossiê
+                        </Badge>
+                      )}
                       {issues.length > 0 && (
                         <Badge tone="warn" title={issues.join(' · ')}>
                           {issues.length} pendência(s)
@@ -423,6 +461,64 @@ export function Projects() {
                         }
                       />
                     </Field>
+                  </div>
+
+                  <div className="mt-4">
+                    <Toggle
+                      checked={project.home !== false}
+                      // A boolean, never undefined: Firestore's setDoc rejects undefined fields.
+                      onChange={(on) => setProject(project.id!, { home: on })}
+                      label="Mostrar na seção Trabalho da home"
+                      hint="Desligado, o projeto continua no dossiê com IA, no /fit e na API."
+                    />
+                  </div>
+
+                  <div className="mt-5 border-t border-line/70 pt-4">
+                    <p className="mb-3 font-mono text-[10px] tracking-[0.2em] text-smoke uppercase">
+                      Vídeo de demonstração (opcional)
+                    </p>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <Field label="Vídeo completo (1080p)" hint="Ex.: /demos/opttime-film.mp4">
+                        <TextInput
+                          value={project.demo?.video ?? ''}
+                          placeholder="/demos/projeto-film.mp4"
+                          onChange={(event) =>
+                            setProjectDemo(project.id!, { video: event.target.value })
+                          }
+                        />
+                      </Field>
+                      <Field label="Preview ambiente (loop mudo)" hint="Ex.: /demos/opttime-preview.mp4">
+                        <TextInput
+                          value={project.demo?.preview ?? ''}
+                          placeholder="/demos/projeto-preview.mp4"
+                          onChange={(event) =>
+                            setProjectDemo(project.id!, { preview: event.target.value })
+                          }
+                        />
+                      </Field>
+                      <Field label="Pôster (WebP)" hint="Ex.: /demos/opttime-poster.webp">
+                        <TextInput
+                          value={project.demo?.poster ?? ''}
+                          placeholder="/demos/projeto-poster.webp"
+                          onChange={(event) =>
+                            setProjectDemo(project.id!, { poster: event.target.value })
+                          }
+                        />
+                      </Field>
+                      <Field label="Duração (segundos)" hint="Ex.: 24">
+                        <TextInput
+                          inputMode="numeric"
+                          value={project.demo?.duration ? String(project.demo.duration) : ''}
+                          placeholder="24"
+                          onChange={(event) => {
+                            const parsed = Number.parseInt(event.target.value.replace(/\D/g, ''), 10)
+                            setProjectDemo(project.id!, {
+                              duration: Number.isFinite(parsed) ? parsed : 0,
+                            })
+                          }}
+                        />
+                      </Field>
+                    </div>
                   </div>
                 </Collapsible>
               </li>
