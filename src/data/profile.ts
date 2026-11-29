@@ -1,5 +1,16 @@
 import type { Locale } from '@/i18n/translations'
 
+export interface ProjectDemo {
+  /** Full 1080p demonstration film with audio, loaded on demand in the modal. */
+  video: string
+  /** Muted ambient loop (720p, no audio) played in-panel while visible. */
+  preview: string
+  /** Static WebP poster frame for instant paint and prefers-reduced-motion. */
+  poster: string
+  /** Runtime in seconds (formatted as M:SS in UI badges). */
+  duration: number
+}
+
 export interface Project {
   /** Stable client id (used as React key in the admin editor). */
   id?: string
@@ -9,6 +20,13 @@ export interface Project {
   stack: string[]
   year: string
   url: string
+  /**
+   * `false` keeps the project out of the home Work gallery. The dossier,
+   * `/fit`, the API and the machine-readable copies still use it.
+   */
+  home?: boolean
+  /** Optional product demonstration film and ambient preview assets. */
+  demo?: ProjectDemo
 }
 
 export interface TechItem {
@@ -74,6 +92,12 @@ export const projects: Project[] = [
     stack: ['Rust', 'Tauri 2', 'whisper.cpp', 'CUDA', 'MCP'],
     year: '2026',
     url: 'https://github.com/Marcus-Boni/ISPer',
+    demo: {
+      video: '/demos/isper-film.mp4',
+      preview: '/demos/isper-preview.mp4',
+      poster: '/demos/isper-poster.webp',
+      duration: 22,
+    },
   },
   {
     index: '02',
@@ -85,6 +109,12 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'Next.js', 'PostgreSQL', 'Drizzle', 'MCP'],
     year: '2026',
     url: 'https://github.com/Marcus-Boni/OptTime',
+    demo: {
+      video: '/demos/opttime-film.mp4',
+      preview: '/demos/opttime-preview.mp4',
+      poster: '/demos/opttime-poster.webp',
+      duration: 24,
+    },
   },
   {
     index: '03',
@@ -96,6 +126,7 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'Next.js', 'CopilotKit', 'pgvector', 'RAG'],
     year: '2026',
     url: 'https://github.com/Marcus-Boni/chatbot-template',
+    home: false,
   },
   {
     index: '04',
@@ -107,6 +138,12 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'Next.js', 'Azure DevOps', 'AI'],
     year: '2026',
     url: 'https://github.com/Marcus-Boni/Auto-Daily-App',
+    demo: {
+      video: '/demos/auto-daily-film.mp4',
+      preview: '/demos/auto-daily-preview.mp4',
+      poster: '/demos/auto-daily-poster.webp',
+      duration: 21,
+    },
   },
   {
     index: '05',
@@ -118,6 +155,7 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'Next.js', 'Azure DevOps', 'Firebase'],
     year: '2026',
     url: 'https://github.com/Marcus-Boni/Ferramenta-Estimativa-Horas',
+    home: false,
   },
   {
     index: '06',
@@ -129,6 +167,7 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'React', 'Fastify', 'PostgreSQL', 'MCP'],
     year: '2026',
     url: 'https://github.com/Marcus-Boni/Opt-suporte',
+    home: false,
   },
   {
     index: '07',
@@ -140,6 +179,12 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'React', 'Fastify', 'PostgreSQL', 'AI'],
     year: '2026',
     url: 'https://github.com/Marcus-Boni/Opt-news',
+    demo: {
+      video: '/demos/opt-news-film.mp4',
+      preview: '/demos/opt-news-preview.mp4',
+      poster: '/demos/opt-news-poster.webp',
+      duration: 22,
+    },
   },
 ]
 

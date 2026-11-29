@@ -52,8 +52,28 @@ export interface Translation {
     title: string
     hint: string
     viewOnGithub: string
+    watchDemo: string
+    github: string
+    demoBadge: string
     others: (count: number) => string
     archive: string
+    modal: {
+      dialogLabel: string
+      close: string
+      play: string
+      pause: string
+      mute: string
+      unmute: string
+      fullscreen: string
+      exitFullscreen: string
+      previous: string
+      next: string
+      seek: string
+      reelLabel: string
+      shortcuts: string
+      error: string
+      retry: string
+    }
   }
   experience: {
     label: string
@@ -312,7 +332,7 @@ export interface Translation {
     }
   }
   marquee: string[]
-  cursor: { view: string; drag: string }
+  cursor: { view: string; drag: string; play: string }
 }
 
 export const translations: Record<Locale, Translation> = {
@@ -374,8 +394,28 @@ export const translations: Record<Locale, Translation> = {
       title: 'Trabalho',
       hint: 'Role — a página anda para o lado',
       viewOnGithub: 'Ver no GitHub',
+      watchDemo: 'Assistir demo',
+      github: 'GitHub',
+      demoBadge: 'Demo',
       others: (count) => `+ ${count} outros experimentos`,
       archive: 'Arquivo completo →',
+      modal: {
+        dialogLabel: 'Demonstração em vídeo',
+        close: 'Fechar',
+        play: 'Reproduzir',
+        pause: 'Pausar',
+        mute: 'Silenciar',
+        unmute: 'Ativar som',
+        fullscreen: 'Tela cheia',
+        exitFullscreen: 'Sair da tela cheia',
+        previous: 'Demo anterior',
+        next: 'Próxima demo',
+        seek: 'Progresso do vídeo',
+        reelLabel: 'Demos disponíveis',
+        shortcuts: 'Espaço pausar · M som · F tela cheia · Esc fechar',
+        error: 'Não foi possível carregar o vídeo agora.',
+        retry: 'Tentar novamente',
+      },
     },
     experience: {
       label: 'Experiência profissional',
@@ -675,7 +715,7 @@ export const translations: Record<Locale, Translation> = {
       },
     },
     marquee: ['Construir', 'Aprender', 'Iterar', 'Repetir'],
-    cursor: { view: 'VER', drag: 'ARRASTE' },
+    cursor: { view: 'VER', drag: 'ARRASTE', play: 'ASSISTIR' },
   },
 
   en: {
@@ -737,8 +777,28 @@ export const translations: Record<Locale, Translation> = {
       title: 'Work',
       hint: 'Scroll — the page moves sideways',
       viewOnGithub: 'View on GitHub',
+      watchDemo: 'Watch demo',
+      github: 'GitHub',
+      demoBadge: 'Demo',
       others: (count) => `+ ${count} other experiments`,
       archive: 'Full archive →',
+      modal: {
+        dialogLabel: 'Video demonstration',
+        close: 'Close',
+        play: 'Play',
+        pause: 'Pause',
+        mute: 'Mute',
+        unmute: 'Unmute',
+        fullscreen: 'Fullscreen',
+        exitFullscreen: 'Exit fullscreen',
+        previous: 'Previous demo',
+        next: 'Next demo',
+        seek: 'Video progress',
+        reelLabel: 'Available demos',
+        shortcuts: 'Space play/pause · M mute · F fullscreen · Esc close',
+        error: 'Could not load the video right now.',
+        retry: 'Try again',
+      },
     },
     experience: {
       label: 'Professional experience',
@@ -1036,6 +1096,6 @@ export const translations: Record<Locale, Translation> = {
       },
     },
     marquee: ['Build', 'Learn', 'Iterate', 'Repeat'],
-    cursor: { view: 'VIEW', drag: 'DRAG' },
+    cursor: { view: 'VIEW', drag: 'DRAG', play: 'WATCH' },
   },
 }

@@ -6,13 +6,14 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLanguage } from '@/i18n/LanguageContext'
 import { cn } from '@/lib/utils'
 
-type CursorVariant = 'default' | 'link' | 'view' | 'drag' | 'hidden'
+type CursorVariant = 'default' | 'link' | 'view' | 'drag' | 'play' | 'hidden'
 
 const RING_SIZE: Record<Exclude<CursorVariant, 'hidden'>, number> = {
   default: 26,
   link: 44,
   view: 84,
   drag: 84,
+  play: 88,
 }
 
 /**
@@ -114,7 +115,7 @@ export function Cursor() {
       overwrite: 'auto',
     })
     gsap.to(dot, {
-      autoAlpha: variant === 'view' || variant === 'drag' ? 0 : 1,
+      autoAlpha: variant === 'view' || variant === 'drag' || variant === 'play' ? 0 : 1,
       duration: 0.2,
       overwrite: 'auto',
     })
@@ -122,8 +123,13 @@ export function Cursor() {
 
   if (!enabled) return null
 
-  const hasLabel = variant === 'view' || variant === 'drag'
-  const label = variant === 'view' ? t.cursor.view : t.cursor.drag
+  const hasLabel = variant === 'view' || variant === 'drag' || variant === 'play'
+  const label =
+    variant === 'view'
+      ? t.cursor.view
+      : variant === 'play'
+        ? t.cursor.play
+        : t.cursor.drag
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[100]">

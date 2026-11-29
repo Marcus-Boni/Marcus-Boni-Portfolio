@@ -2,6 +2,7 @@ import type {
   Experience,
   ExperienceProject,
   Project,
+  ProjectDemo,
   SocialLink,
   TechItem,
 } from '@/data/profile'
@@ -36,4 +37,4 @@ export interface SiteContent {
   updatedAt?: string
 }
 
-export type { Experience, ExperienceProject, Project, SocialLink, TechItem }
+export type { Experience, ExperienceProject, Project, ProjectDemo, SocialLink, TechItem }
