@@ -654,8 +654,10 @@ html.reduced-motion [data-reveal] {
   font-size: 1.06em;
 }
 
-/* Links carry the ember underline the rest of the site uses for emphasis. */
-.post-prose a {
+/* Links carry the ember underline the rest of the site uses for emphasis.
+   Button-styled action links (`data-prose-action`) own their surface and hover
+   contrast so filled ember pills never inherit ember text on hover. */
+.post-prose a:not([data-prose-action]) {
   color: var(--color-bone);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--color-ember) 55%, transparent);
@@ -665,7 +667,7 @@ html.reduced-motion [data-reveal] {
     text-decoration-color 0.3s var(--ease-out-expo);
 }
 
-.post-prose a:hover {
+.post-prose a:not([data-prose-action]):hover {
   color: var(--color-ember);
   text-decoration-color: var(--color-ember);
 }

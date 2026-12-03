@@ -14,6 +14,11 @@ import {
   ResumeReading,
   SectionIndex,
 } from '@/blog/components/reading'
+import {
+  buildAgentSummaryPrompt,
+  buildPortableMarkdown,
+  downloadMarkdownFile,
+} from '@/blog/lib/export-markdown'
 import { useBlogLocaleSwitch } from '@/blog/lib/locale-switch'
 import { usePostHead } from '@/blog/lib/seo'
 import { useReleaseServerDocument } from '@/blog/lib/server-document'
@@ -411,6 +416,20 @@ export function BlogPost({ routeLang = 'pt' }: { routeLang?: Locale }) {
               )}
             </div>
 
+            <PostExportBar
+              slug={post.slug}
+              title={view.title}
+              subtitle={view.subtitle}
+              excerpt={view.excerpt}
+              url={shareUrl}
+              publishedAt={validDate(post.publishedAt)}
+              tags={view.tags}
+              body={body}
+              toc={toc}
+              lang={activeLang}
+              labels={t.blog.post.agentExport}
+            />
+
             <ResumeReading
               key={`resume:${canonicalSlug}:${activeLang}`}
               slug={canonicalSlug}
@@ -725,6 +744,103 @@ function PostFooter({
         </span>
       </Link>
     </footer>
+  )
+}
+
+function PostExportBar({
+  slug,
+  title,
+  subtitle,
+  excerpt,
+  url,
+  publishedAt,
+  tags,
+  body,
+  toc,
+  lang,
+  labels,
+}: {
+  slug: string
+  title: string
+  subtitle?: string
+  excerpt?: string
+  url: string
+  publishedAt?: string
+  tags: readonly string[]
+  body: string
+  toc: ReturnType<typeof extractToc>
+  lang: Locale
+  labels: {
+    label: string
+    copyPrompt: string
+    copiedPrompt: string
+    copyMarkdown: string
+    copiedMarkdown: string
+    downloadMd: string
+  }
+}) {
+  const [copiedState, setCopiedState] = useState<'none' | 'prompt' | 'md'>('none')
+  const timerRef = useRef<number | undefined>(undefined)
+
+  useEffect(() => () => window.clearTimeout(timerRef.current), [])
+
+  const payload = { slug, title, subtitle, excerpt, url, publishedAt, tags, body, toc, lang }
+
+  const copyText = async (kind: 'prompt' | 'md', text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedState(kind)
+      window.clearTimeout(timerRef.current)
+      timerRef.current = window.setTimeout(() => setCopiedState('none'), 1800)
+    } catch {
+      /* clipboard unavailable */
+    }
+  }
+
+  const onCopyPrompt = () => {
+    void copyText('prompt', buildAgentSummaryPrompt(payload))
+  }
+
+  const onCopyMarkdown = () => {
+    void copyText('md', buildPortableMarkdown(payload))
+  }
+
+  const onDownload = () => {
+    const filename = lang === 'en' ? `${slug}-en.md` : `${slug}.md`
+    downloadMarkdownFile(filename, buildPortableMarkdown(payload))
+  }
+
+  return (
+    <div
+      className="mt-5 flex flex-wrap items-center gap-2 border-t border-line/70 pt-4"
+      role="group"
+      aria-label={labels.label}
+    >
+      <span className="mr-1 font-mono text-[9px] tracking-[0.18em] text-smoke uppercase">
+        {labels.label}
+      </span>
+      <button
+        type="button"
+        onClick={onCopyPrompt}
+        className="border border-ember/50 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-ember uppercase transition-colors duration-300 ease-out-expo hover:border-ember hover:bg-ember hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ember"
+      >
+        {copiedState === 'prompt' ? labels.copiedPrompt : labels.copyPrompt}
+      </button>
+      <button
+        type="button"
+        onClick={onCopyMarkdown}
+        className="border border-line px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-bone-dim uppercase transition-colors duration-300 ease-out-expo hover:border-ember/60 hover:text-ember focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ember"
+      >
+        {copiedState === 'md' ? labels.copiedMarkdown : labels.copyMarkdown}
+      </button>
+      <button
+        type="button"
+        onClick={onDownload}
+        className="border border-line px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-bone-dim uppercase transition-colors duration-300 ease-out-expo hover:border-ember/60 hover:text-ember focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ember"
+      >
+        {labels.downloadMd}
+      </button>
+    </div>
   )
 }
 

@@ -4,6 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { PostBody } from '@/blog/components/PostBody'
 import { parseFenceMeta, parseLineRanges } from '@/blog/lib/code-meta'
+import {
+  buildAgentSummaryPrompt,
+  buildPortableMarkdown,
+  stripBlogDirectives,
+} from '@/blog/lib/export-markdown'
 import { locateQuote, parseQuoteHash, quoteHash } from '@/blog/lib/quote-link'
 import { readingProgress, rememberProgress } from '@/blog/lib/reading-memory'
 import { extractToc } from '@/blog/lib/text'
@@ -138,6 +143,44 @@ describe('key ideas and section links', () => {
     )
   })
 
+  it('renders the interactive GPU shader lab, motion choreography bench and agent brief builder in PT and EN', async () => {
+    const gpuMd = ':::gpu-shader-lab{preset=lens}\nShader WebGPU com fallback automático.\n:::'
+    const motionMd = ':::motion-choreography\nComparativo entre coreografia GSAP e movimento genérico.\n:::'
+    const briefMd = ':::agent-brief-builder\nMonte um handoff completo para agentes de IA.\n:::'
+
+    const gpuPt = render(gpuMd, 'pt')
+    expect(gpuPt).toContain('Laboratório GPU em tempo real')
+    expect(gpuPt).toContain('aria-selected="true" class="gpu-lab__tab">Lente gravitacional</button>')
+    expect(gpuPt).toContain('Copiar prompt GPU')
+    expect(gpuPt).toContain('Shader WebGPU com fallback automático.')
+    expect(render(gpuMd, 'en')).toContain('Real-time GPU shader lab')
+
+    const motionPt = render(motionMd, 'pt')
+    expect(motionPt).toContain('Laboratório de movimento: curva, ritmo e resposta')
+    expect(motionPt).toContain('Produção (expo.out)')
+    expect(motionPt).toContain('0.25× lento')
+    expect(motionPt).toContain('Copiar prompt')
+    expect(render(motionMd, 'en')).toContain('Motion lab: easing, pacing and response')
+
+    const briefPt = render(briefMd, 'pt')
+    expect(briefPt).toContain('Kit de prompts prontos para qualquer agente de código')
+    expect(briefPt).toContain('Playbook agêntico — Construção de UI animada e GPU em produção')
+    expect(briefPt).toContain('Copiar prompt')
+    expect(render(briefMd, 'en')).toContain('Copy-ready prompt kit for any coding agent')
+
+    vi.stubGlobal('Deno', { env: { get: () => 'demo' } })
+    const { renderMarkdown } = await import('../netlify/lib/blog-html.ts')
+    expect(renderMarkdown(gpuMd)).toBe(
+      '<figure><figcaption><p>Shader WebGPU com fallback automático.</p></figcaption></figure>',
+    )
+    expect(renderMarkdown(motionMd)).toBe(
+      '<figure><figcaption><p>Comparativo entre coreografia GSAP e movimento genérico.</p></figcaption></figure>',
+    )
+    expect(renderMarkdown(briefMd)).toBe(
+      '<figure><figcaption><p>Monte um handoff completo para agentes de IA.</p></figcaption></figure>',
+    )
+  })
+
   it('renders the takeaways block with a label in the language of the post', () => {
     expect(render(':::takeaways\n- Uma ideia.\n:::')).toContain('aria-label="Em resumo"')
     expect(render(':::takeaways\n- An idea.\n:::', 'en')).toContain('aria-label="In short"')
@@ -199,5 +242,62 @@ describe('reading memory', () => {
     rememberProgress('um-registro', 10)
     expect(readingProgress('um-registro')).toBe(100)
     expect(readingProgress('nunca-aberto')).toBe(0)
+  })
+})
+
+describe('portable Markdown and agent summary export', () => {
+  const sampleBody = [
+    'Introdução.',
+    '',
+    ':::takeaways',
+    '- Ideia um.',
+    '- Ideia dois.',
+    ':::',
+    '',
+    '## Primeira seção',
+    '',
+    ':::gpu-shader-lab{preset=fluid}',
+    'Legenda do laboratório.',
+    ':::',
+    '',
+    '::dossier-ask{q="Pergunta"}',
+  ].join('\n')
+
+  it('strips custom blog directive fences cleanly while preserving standard Markdown', () => {
+    const clean = stripBlogDirectives(sampleBody, 'pt')
+    expect(clean).not.toContain(':::')
+    expect(clean).not.toContain('::dossier-ask')
+    expect(clean).toContain('### Em resumo')
+    expect(clean).toContain('- Ideia um.')
+    expect(clean).toContain('Legenda do laboratório.')
+  })
+
+  it('builds portable Markdown and an agent-ready summary prompt in PT and EN', () => {
+    const input = {
+      slug: 'exemplo',
+      title: 'Título do post',
+      subtitle: 'Subtítulo claro',
+      excerpt: 'Resumo curto.',
+      url: 'https://marcusboni.com.br/blog/exemplo',
+      publishedAt: '2026-12-02T12:00:00.000Z',
+      tags: ['Front-end', 'IA'],
+      body: sampleBody,
+      toc: extractToc(sampleBody),
+      lang: 'pt' as const,
+    }
+
+    const md = buildPortableMarkdown(input)
+    expect(md).toContain('# Título do post')
+    expect(md).toContain('Fonte: https://marcusboni.com.br/blog/exemplo')
+    expect(md).not.toContain(':::')
+
+    const summary = buildAgentSummaryPrompt(input)
+    expect(summary).toContain('# Contexto e boas práticas — Título do post')
+    expect(summary).toContain('- Ideia um.')
+    expect(summary).toContain('1. Primeira seção')
+
+    const summaryEn = buildAgentSummaryPrompt({ ...input, lang: 'en' })
+    expect(summaryEn).toContain('# Context & best practices — Título do post')
+    expect(summaryEn).toContain('## Key takeaways')
   })
 })

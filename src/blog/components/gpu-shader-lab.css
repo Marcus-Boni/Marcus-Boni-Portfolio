@@ -1,0 +1,347 @@
+.gpu-lab {
+  clear: right;
+  margin-block: 3rem;
+  color: var(--color-bone);
+  font: 0.875rem/1.45 var(--font-sans);
+  container-type: inline-size;
+}
+
+@media (min-width: 80rem) {
+  .gpu-lab[data-wide='true'] {
+    width: calc(100% + var(--note-w) + var(--note-gap));
+  }
+}
+
+.gpu-lab__frame {
+  border: 1px solid var(--color-line);
+  background: var(--color-ink-soft);
+}
+
+.gpu-lab__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-ink);
+}
+
+.gpu-lab__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.4cqi, 1.55rem);
+  line-height: 1.1;
+  color: var(--color-bone);
+}
+
+.gpu-lab__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.gpu-lab__tab {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-bone-dim);
+  font: 0.7rem/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.25s var(--ease-out-expo),
+    border-color 0.25s var(--ease-out-expo),
+    background-color 0.25s var(--ease-out-expo);
+}
+
+.gpu-lab__tab:hover {
+  color: var(--color-bone);
+  border-color: var(--color-smoke);
+}
+
+.gpu-lab__tab[aria-selected='true'] {
+  color: var(--color-ink);
+  background: var(--color-bone);
+  border-color: var(--color-bone);
+}
+
+.gpu-lab__tab:focus-visible,
+.gpu-lab__btn:focus-visible,
+.gpu-lab__dpr-btn:focus-visible,
+.gpu-lab__canvas:focus-visible,
+.gpu-lab__slider input:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}
+
+.gpu-lab__stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 260px;
+  max-height: 520px;
+  width: 100%;
+  background: var(--color-ink);
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.gpu-lab__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.gpu-lab__canvas[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.gpu-lab__hud {
+  position: absolute;
+  inset: 0.75rem 0.85rem auto 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.gpu-lab__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 16%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 84%, transparent);
+  color: var(--color-bone);
+  font: 0.65rem/1.2 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.gpu-lab__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-ember);
+}
+
+.gpu-lab__dot[data-paused='true'] {
+  background: var(--color-smoke);
+}
+
+.gpu-lab__coords {
+  position: absolute;
+  inset: auto 0.85rem 0.7rem 0.85rem;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+@container (min-width: 30rem) {
+  .gpu-lab__coords {
+    display: flex;
+  }
+}
+
+.gpu-lab__telemetry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-ink);
+}
+
+@container (min-width: 38rem) {
+  .gpu-lab__telemetry {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.gpu-lab__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 1rem;
+  border-right: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+}
+
+@container (min-width: 38rem) {
+  .gpu-lab__metric {
+    border-bottom: 0;
+  }
+
+  .gpu-lab__metric:last-child {
+    border-right: 0;
+  }
+}
+
+.gpu-lab__metric-label {
+  font: 0.625rem/1.2 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-smoke);
+}
+
+.gpu-lab__metric-value {
+  font: 0.82rem/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-bone);
+}
+
+.gpu-lab__metric-value[data-accent='true'] {
+  color: var(--color-ember);
+}
+
+.gpu-lab__controls {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--color-ink-soft);
+}
+
+@container (min-width: 44rem) {
+  .gpu-lab__controls {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+
+.gpu-lab__sliders {
+  display: grid;
+  gap: 0.75rem 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+
+.gpu-lab__slider {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.gpu-lab__slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font: 0.65rem/1.2 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-bone-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.gpu-lab__slider input[type='range'] {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-ember);
+  cursor: pointer;
+}
+
+.gpu-lab__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.gpu-lab__dpr-group {
+  display: inline-flex;
+  border: 1px solid var(--color-line);
+  background: var(--color-ink);
+}
+
+.gpu-lab__dpr-btn {
+  min-height: 36px;
+  padding: 0.3rem 0.55rem;
+  border: 0;
+  border-right: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-bone-dim);
+  font: 0.65rem/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.gpu-lab__dpr-btn:last-child {
+  border-right: 0;
+}
+
+.gpu-lab__dpr-btn[aria-pressed='true'] {
+  background: var(--color-ember);
+  color: var(--color-ink);
+}
+
+.gpu-lab__btn {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-smoke);
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font: 0.65rem/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.25s var(--ease-out-expo),
+    color 0.25s var(--ease-out-expo);
+}
+
+.gpu-lab__btn:hover {
+  border-color: var(--color-ember);
+  color: var(--color-ember);
+}
+
+.gpu-lab__btn[aria-expanded='true'] {
+  border-color: var(--color-ember);
+  color: var(--color-ember);
+}
+
+.gpu-lab__inspector {
+  border-top: 1px solid var(--color-line);
+  background: var(--color-ink);
+}
+
+.gpu-lab__inspector-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  font: 0.65rem/1.2 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-smoke);
+}
+
+.gpu-lab__inspector pre {
+  margin: 0;
+  max-height: 20rem;
+  overflow: auto;
+  padding: 1rem 1.1rem;
+  font: 0.76rem/1.65 var(--font-mono);
+  color: var(--color-bone-dim);
+  tab-size: 2;
+}
+
+.gpu-lab__caption {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.65rem;
+  color: var(--color-bone-dim);
+}
+
+.gpu-lab__caption-hint {
+  font: 0.72rem/1.4 var(--font-mono);
+  color: var(--color-smoke);
+}

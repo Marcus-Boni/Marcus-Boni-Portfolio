@@ -62,7 +62,8 @@ export function DossierAsk({
 
         <Link
           to={href}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-ember/50 bg-ember/12 px-4 font-mono text-[11px] text-ember transition-colors hover:border-ember hover:bg-ember hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ember"
+          data-prose-action="true"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-ember/50 bg-ember/12 px-4 font-mono text-[11px] text-ember no-underline transition-colors hover:border-ember hover:bg-ember hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ember"
         >
           <span>{label || (isPt ? 'Perguntar no Dossiê' : 'Ask Dossier')}</span>
           <span aria-hidden="true">↗</span>

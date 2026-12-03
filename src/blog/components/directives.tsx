@@ -316,6 +316,7 @@ export function RepoCard({
       target="_blank"
       rel="noreferrer"
       data-cursor="link"
+      data-prose-action="true"
       className="group my-10 flex items-start justify-between gap-6 border border-line bg-ink-soft/40 px-5 py-4 no-underline transition-colors duration-300 hover:border-ember/60"
     >
       <span className="min-w-0">

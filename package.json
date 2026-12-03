@@ -17,6 +17,7 @@
     "@fontsource/instrument-serif": "^5.2.8",
     "@radix-ui/react-slot": "^1.2.5",
     "@shikijs/langs": "^4.4.3",
+    "@vgpu/core": "^0.6.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "firebase": "^12.15.0",

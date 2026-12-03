@@ -4,9 +4,12 @@ import rehypeSlug from 'rehype-slug'
 import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
 
+import { AgentBriefBuilder } from '@/blog/components/AgentBriefBuilder'
 import { BlogFigure } from '@/blog/components/BlogImage'
 import { CodeBlock, InlineCode } from '@/blog/components/CodeBlock'
 import { DossierAsk, TokenAlternatives } from '@/blog/components/DossierDirectives'
+import { GpuShaderLab } from '@/blog/components/GpuShaderLab'
+import { MotionChoreography } from '@/blog/components/MotionChoreography'
 import { ReportComparison } from '@/blog/components/ReportComparison'
 import {
   Callout,
@@ -283,6 +286,9 @@ function buildComponents(media: Record<string, MediaRef>): Components {
     'x-dossier-ask': DossierAsk,
     'x-ai-tokens': TokenAlternatives,
     'x-report-comparison': ReportComparison,
+    'x-gpu-shader-lab': GpuShaderLab,
+    'x-motion-choreography': MotionChoreography,
+    'x-agent-brief-builder': AgentBriefBuilder,
     'x-steps': Steps,
     'x-steps-stage': StepsStage,
     'x-steps-pane': StepsPane,

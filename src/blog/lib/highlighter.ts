@@ -36,6 +36,8 @@ const LANGS = {
   css: () => import('@shikijs/langs/css'),
   markdown: () => import('@shikijs/langs/markdown'),
   diff: () => import('@shikijs/langs/diff'),
+  wgsl: () => import('@shikijs/langs/wgsl'),
+  glsl: () => import('@shikijs/langs/glsl'),
 } as const
 
 export type SupportedLang = keyof typeof LANGS

@@ -4,6 +4,8 @@ import { readingMinutes } from '@/blog/lib/text'
 import toolboxBody from '../../docs/diario/caixa-de-ferramentas-front-end.md?raw'
 import frontendPracticesBody from '../../docs/diario/boas-praticas-de-front-end.md?raw'
 import frontendPracticesBodyEn from '../../docs/diario/what-i-learned-about-building-a-good-frontend.md?raw'
+import animatedUiBody from '../../docs/diario/como-construo-interfaces-animadas-com-agentes-de-ia.md?raw'
+import animatedUiBodyEn from '../../docs/diario/how-i-build-animated-interfaces-with-ai-agents.md?raw'
 import wifiBody from '../../docs/diario/diagnosticar-wi-fi-lento-com-ia.md?raw'
 import wifiBodyEn from '../../docs/diario/how-i-improved-my-wi-fi-with-ai.md?raw'
 import toolboxBodyEn from '../../docs/diario/my-front-end-toolbox.md?raw'
@@ -275,6 +277,29 @@ function entry(
 }
 
 export const fixturePosts: Post[] = [
+  entry({
+    slug: 'como-construo-interfaces-animadas-com-agentes-de-ia',
+    publishedAt: '2026-12-02T12:00:00.000Z',
+    featured: true,
+    pt: {
+      title: 'Como eu construo interfaces animadas com agentes de IA',
+      subtitle:
+        'Das referências visuais ao WebGPU com vGPU, coreografia GSAP e prompts prontos para agentes — com três laboratórios ao vivo dentro do texto.',
+      excerpt:
+        'O método que uso para construir interfaces modernas, animadas e cenas 3D/GPU com agentes de IA sem cair no genérico — com laboratórios ao vivo e prompts prontos para copiar.',
+      tags: ['Front-end', 'Animação', 'WebGPU', '3D', 'IA'],
+      body: animatedUiBody,
+    },
+    en: {
+      title: 'How I build animated interfaces with AI agents',
+      subtitle:
+        'From visual references to WebGPU with vGPU, GSAP choreography and copy-ready agent prompts — with three live labs inside the article.',
+      excerpt:
+        'My workflow for building modern animated interfaces and 3D/GPU experiences with AI agents past generic output — complete with live labs and copy-ready prompts.',
+      tags: ['Front-end', 'Animation', 'WebGPU', '3D', 'AI'],
+      body: animatedUiBodyEn,
+    },
+  }),
   entry({
     slug: 'boas-praticas-de-front-end',
     publishedAt: '2026-11-25T12:00:00.000Z',
