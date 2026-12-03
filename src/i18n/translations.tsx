@@ -177,6 +177,15 @@ export interface Translation {
       next: string
       /** The toolbar that appears over a selected passage. */
       quote: { toolbar: string; link: string; text: string; copied: string }
+      /** Agent-ready copy/export actions in the post masthead. */
+      agentExport: {
+        label: string
+        copyPrompt: string
+        copiedPrompt: string
+        copyMarkdown: string
+        copiedMarkdown: string
+        downloadMd: string
+      }
     }
     /**
      * Labels printed inside the article body. They follow the language the
@@ -563,6 +572,14 @@ export const translations: Record<Locale, Translation> = {
         notFoundBody:
           'Este link pode ter mudado de endereço ou o registro ainda não foi publicado.',
         backToIndex: 'Ver todos os registros',
+        agentExport: {
+          label: 'Para agentes / Markdown',
+          copyPrompt: 'Copiar resumo p/ agente',
+          copiedPrompt: 'Resumo copiado',
+          copyMarkdown: 'Copiar Markdown',
+          copiedMarkdown: 'Markdown copiado',
+          downloadMd: 'Exportar .md',
+        },
       },
     },
     agent: {
@@ -944,6 +961,14 @@ export const translations: Record<Locale, Translation> = {
         notFoundBody:
           'This link may have moved, or the entry has not been published yet.',
         backToIndex: 'See all entries',
+        agentExport: {
+          label: 'For agents / Markdown',
+          copyPrompt: 'Copy agent summary',
+          copiedPrompt: 'Summary copied',
+          copyMarkdown: 'Copy Markdown',
+          copiedMarkdown: 'Markdown copied',
+          downloadMd: 'Export .md',
+        },
       },
     },
     agent: {

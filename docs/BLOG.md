@@ -149,6 +149,26 @@ Antes, a tela fica em silêncio. Depois, ela confirma que o CSV está pronto.
 O bloco exibe o antes e depois do exemplo de exportação. O texto dentro da
 diretiva descreve as diferenças e aparece também no HTML sem JavaScript.
 
+### Demonstrações interativas de UI, movimento e GPU
+
+```md
+:::gpu-shader-lab{preset=fluid}
+Legenda da cena WebGPU (@vgpu/core) com fallback automático para WebGL2 e Canvas 2D.
+:::
+
+:::motion-choreography
+Legenda da bancada comparando GSAP (expo.out), movimento genérico e prefers-reduced-motion.
+:::
+
+:::agent-brief-builder
+Legenda do simulador de handoff de engenharia para agentes de IA.
+:::
+```
+
+Os três blocos funcionam nos dois temas (`light-dark()`), respeitam
+`prefers-reduced-motion`, pausam laços fora da tela e degradam para a legenda em
+`<figure><figcaption>` no HTML de servidor sem JavaScript.
+
 ### Notas de margem
 
 Use a nota de rodapé do Markdown. O botão **margem** do editor insere a marca
