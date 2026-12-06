@@ -3,14 +3,14 @@ stop: it is the list of what I open when I want to build a front end that looks
 good, feels modern and reads like a product, and it is where I will come back
 myself.
 
-There are seventeen addresses on six shelves: the base nearly everything installs
+There are eighteen addresses on six shelves: the base nearly everything installs
 onto, the component collections, the motion libraries, 3D, the skills that give
 a coding agent design judgment, and research into a client's brand. All of them
 can be used for free. Where there is a paid plan or a license condition, a note
 says so.
 
 :::takeaways
-- shadcn/ui is the base: the five collections here install with the same command.
+- shadcn/ui is the base: the six collections here install with the same command.
 - A collection is a repertoire. I study the pattern and take into the project only what it needs.
 - One library per job: GSAP choreographs the scroll, Lenis smooths it, Motion handles state and Anime.js covers the page with no framework.
 - 3D is the last layer. Three.js comes in when the idea needs real depth, and it loads only after the page is already standing.
@@ -20,7 +20,7 @@ says so.
 :::
 
 :::callout{type=tip title="The kit in one link"}
-The seventeen addresses also live on a page of their own, to open, share and download: bookmarks that land in your browser as one folder, the list in Markdown and the command that installs the skills. [marcusboni.com.br/en/kit/front-end](/en/kit/front-end)
+The eighteen addresses also live on a page of their own, to open, share and download: bookmarks that land in your browser as one folder, the list in Markdown and the command that installs the skills. [marcusboni.com.br/en/kit/front-end](/en/kit/front-end)
 :::
 
 ## The map
@@ -36,6 +36,7 @@ explains each row.
 | [Componentry](https://componentry.dev/docs) | the subject is scroll, kinetic type or WebGL | MIT |
 | [KokonutUI](https://kokonutui.com/docs/ai/ai-token-alternatives) | the screen belongs to an AI product | MIT |
 | [Bklit UI](https://bklit.com/) | I need a chart | MIT |
+| [Animate UI](https://animate-ui.com/docs) | I want to animate shadcn/ui components without rewriting their styles | MIT + Commons Clause |
 | [GSAP](https://gsap.com/) | scroll drives the animation | Free, own license |
 | [Lenis](https://lenis.dev/) | the page calls for smooth scrolling | MIT |
 | [Motion](https://motion.dev/docs) | the movement depends on React state | MIT |
@@ -63,15 +64,16 @@ npx shadcn@latest add button
 
 What makes it the base of this list is the **registry**: an address that serves
 components in the format that command line understands. Anyone can publish one,
-and the five collections in the next section did.[^mcp] Componentry, KokonutUI
-and Bklit each ask for one line in `components.json`:
+and the six collections in the next section did.[^mcp] Componentry, KokonutUI,
+Bklit and Animate UI each ask for one line in `components.json`:
 
 ```json title="components.json"
 {
   "registries": {
     "@componentry": "https://componentry.dev/r/{name}.json",
     "@kokonutui": "https://kokonutui.com/r/{name}.json",
-    "@bklit": "https://ui.bklit.com/r/{name}.json"
+    "@bklit": "https://ui.bklit.com/r/{name}.json",
+    "@animate-ui": "https://animate-ui.com/r/{name}.json"
   }
 }
 ```
@@ -84,6 +86,7 @@ npx shadcn@latest add @react-bits/SplitText-TS-TW
 npx shadcn@latest add @skiper-ui/skiper40
 npx shadcn@latest add @kokonutui/ai-token-alternatives
 npx shadcn@latest add @bklit/area-chart
+npx shadcn@latest add @animate-ui/icons-lucide-bell
 ```
 
 ## Component collections
@@ -132,6 +135,24 @@ registry, built with d3, Motion and Tailwind v4. It goes from the basics (area,
 bar, line, pie) to what usually takes another library: Sankey, sunburst,
 candlestick, choropleth map. It is where I look first when a dashboard needs a
 chart.
+
+### Animate UI
+
+[Animate UI](https://animate-ui.com/docs) covers the gap between `shadcn/ui` and
+the collections above: animating the **primitives** underneath `shadcn/ui`
+(Radix UI, Base UI and React Aria) with Motion, without rewriting your
+components' structure or styles.[^animateui] A dialog, menu, tab strip or
+accordion stays yours — only the primitive import changes, and one command swaps
+every component in the project:
+
+```bash title="terminal"
+npx @animate-ui/cli@latest animate all
+```
+
+The motion is restrained on purpose, respects `prefers-reduced-motion` out of
+the box and stays out of the way of keyboard navigation. Through the
+`@animate-ui` registry it also ships animated icons (Lucide and Hugeicons),
+backgrounds and tactile buttons.
 
 ## Motion
 
@@ -491,7 +512,7 @@ the specific component before taking it into a client project.
 - **Loops off screen.** Canvas, WebGL and marquees stop when they leave the visible area.
 - **Weight.** A component can bring a whole animation library with it. Compare the bundle before and after.
 
-The list is good for November 2026. When the bench changes, this entry changes
+The list is good for December 2026. When the bench changes, this entry changes
 with it.
 
 [^mcp]: shadcn also has an MCP server, switched on with `npx shadcn@latest mcp init --client claude`. With it the agent searches and installs items from any configured registry.
@@ -499,6 +520,7 @@ with it.
 [^skiper]: The free version asks for attribution to Skiper UI, and the site's terms forbid republishing the code.
 [^componentry]: The pattern there is called Annotated Text. Here it was rewritten on top of Markdown footnotes, with nothing installed.
 [^kokonut]: The components are MIT. Kokonut UI Pro, which is paid, adds more components and page templates.
+[^animateui]: The license is MIT with a Commons Clause, like React Bits: personal and commercial use in products is allowed; reselling or redistributing the components themselves is not. The primitives come from `@animate-ui/react` with `motion` (React 19; the CLI needs Node 22.12+), and the project also ships an agent skill (`npx skills add imskyleen/animate-ui`).
 [^gsap]: The license is not MIT. It is GSAP's standard no-charge license: it allows commercial use and forbids using the library in no-code animation tools that compete with Webflow's.
 [^three]: This site stays on r182 on purpose. React Three Fiber 9 depends on `THREE.Clock`, which r183 marked as deprecated, so the version only goes up after checking R3F.
 [^lenis]: The limits are in the README. It does not combine with CSS scroll-snap (there is a `lenis/snap` package for that), and a container with its own scrolling has to be marked with `data-lenis-prevent`.

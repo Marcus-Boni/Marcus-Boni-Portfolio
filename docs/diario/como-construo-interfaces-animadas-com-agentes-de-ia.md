@@ -152,7 +152,7 @@ export async function createWebGpuVgpuEngine(canvas: HTMLCanvasElement) {
 
 Boa parte das interfaces que impressionam não depende de um mundo 3D inteiro, mas de **um elemento autoral bem resolvido**: um mapa estilizado de verdade, um controle tátil ou um componente de dados com micro-feedback impecável.
 
-Além das coleções que já cataloguei na [caixa de ferramentas](/blog/caixa-de-ferramentas-front-end) (shadcn/ui, React Bits, Skiper UI, Componentry, KokonutUI e Bklit UI), quatro recursos aparecem muito quando quero subir o nível visual de um produto:
+Além das coleções que já cataloguei na [caixa de ferramentas](/blog/caixa-de-ferramentas-front-end) (shadcn/ui, React Bits, Skiper UI, Componentry, KokonutUI, Bklit UI e Animate UI), quatro recursos aparecem muito quando quero subir o nível visual de um produto:
 
 - **[mapcn](https://www.mapcn.dev/)** — mapas interativos prontos para React + Tailwind + shadcn sobre MapLibre, com marcadores, rotas e estilo coerente com o tema do site (em vez de um iframe genérico de mapa).
 - **[Spline](https://spline.design/)** — ótimo para testar iluminação, vidro, profundidade e cenas 3D leves no navegador antes de decidir se vale portar para Three.js ou shader puro.
@@ -227,7 +227,7 @@ Antes de considerar uma tela animada ou interativa pronta, eu passo pela mesma c
 
 ::dossier-ask{q="Como o Marcus estrutura arquitetura front-end, sistemas de movimento e projetos de interface com agentes de IA?" lens="engineer" label="Explorar no Dossiê"}
 
-[^caixa]: Se você procura o catálogo direto das dezessete ferramentas gratuitas com licenças e comandos de instalação, ele continua separado em [Minha caixa de ferramentas de front-end](/blog/caixa-de-ferramentas-front-end) e no [/kit/front-end](/kit/front-end).
+[^caixa]: Se você procura o catálogo direto das dezoito ferramentas gratuitas com licenças e comandos de instalação, ele continua separado em [Minha caixa de ferramentas de front-end](/blog/caixa-de-ferramentas-front-end) e no [/kit/front-end](/kit/front-end).
 [^firecrawl]: Em projetos de cliente, antes de abrir qualquer galeria de inspiração eu rodo pesquisa sobre a marca real do cliente (site oficial, manual de identidade e extração via Firecrawl) para gerar os tokens a partir da identidade de quem contratou.
 [^reverter]: No React, toda timeline GSAP deve viver dentro de `gsap.context()` (ou `useGSAP`) com `ctx.revert()` na desmontagem. Sem limpeza, cada navegação deixa tweens e ScrollTriggers órfãos disputando o DOM.
 [^contraste]: Neste site, `tests/theme.test.ts` calcula automaticamente a taxa de contraste WCAG AA de cada par de tokens `light-dark()` direto do CSS a cada execução da suíte de testes.

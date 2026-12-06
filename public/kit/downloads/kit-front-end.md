@@ -1,10 +1,10 @@
 # Kit de front-end — Marcus Boni
 
-Dezessete ferramentas que eu abro antes de desenhar uma interface, em seis prateleiras. Todas podem ser usadas de graça; a licença está ao lado de cada uma.
+Dezoito ferramentas que eu abro antes de desenhar uma interface, em seis prateleiras. Todas podem ser usadas de graça; a licença está ao lado de cada uma.
 
 - Página do kit: https://marcusboni.com.br/kit/front-end
 - Registro completo: https://marcusboni.com.br/blog/caixa-de-ferramentas-front-end
-- Licenças conferidas em: 2026-11-25
+- Licenças conferidas em: 2026-12-04
 
 ## A base
 
@@ -17,6 +17,7 @@ Dezessete ferramentas que eu abro antes de desenhar uma interface, em seis prate
 - [Componentry](https://componentry.dev/docs): Código editável focado em scroll, tipografia cinética e efeitos WebGL. Licença: MIT.
 - [KokonutUI](https://kokonutui.com/docs/ai/ai-token-alternatives): Componentes para produtos de IA: seletor de modelo, chamadas de ferramenta, citações, alternativas de token. Licença: MIT.
 - [Bklit UI](https://bklit.com/): Gráficos em React com d3 e Motion, da área e da barra ao Sankey e ao mapa coroplético. Licença: MIT.
+- [Animate UI](https://animate-ui.com/docs): Primitivas animadas com Motion para Radix UI, Base UI e React Aria — anima o shadcn/ui trocando só o import — mais ícones animados e fundos. Licença: MIT + Commons Clause.
 
 ## Movimento
 

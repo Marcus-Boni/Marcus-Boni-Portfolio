@@ -35,9 +35,9 @@ describe('front-end kit — generated files', () => {
 describe('front-end kit — content', () => {
   const tools = kitTools()
 
-  it('lists the seventeen tools of the journal entry once each, over https', () => {
-    expect(tools).toHaveLength(17)
-    expect(new Set(tools.map((tool) => tool.url)).size).toBe(17)
+  it('lists the eighteen tools of the journal entry once each, over https', () => {
+    expect(tools).toHaveLength(18)
+    expect(new Set(tools.map((tool) => tool.url)).size).toBe(18)
     for (const tool of tools) expect(new URL(tool.url).protocol).toBe('https:')
   })
 
