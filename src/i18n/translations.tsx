@@ -108,6 +108,12 @@ export interface Translation {
     cta: string
     blurb: string
     askCta: string
+    arcadeLink: string
+    arcadeHint: string
+    easterEggTag: string
+    easterEggSubtitle: string
+    easterEggBody: string
+    easterEggCta: string
     form: {
       heading: string
       name: string
@@ -486,6 +492,13 @@ export const translations: Record<Locale, Translation> = {
       blurb:
         'Aberto a projetos, colaborações e boas conversas sobre engenharia de software e IA aplicada — em português ou inglês.',
       askCta: 'Ou consulte o dossiê / analise uma vaga (/fit) →',
+      arcadeLink: 'Seguir o sinal',
+      arcadeHint: ' — abrir bancada óptica secreta Lúmen',
+      easterEggTag: 'Sinal detectado',
+      easterEggSubtitle: 'bancada de óptica',
+      easterEggBody:
+        'Você encontrou o laboratório escondido: 08 circuitos de luz, sinal do dia e editor compartilhável.',
+      easterEggCta: 'Abrir bancada',
       form: {
         heading: 'Ou mande uma mensagem direto por aqui',
         name: 'Nome',
@@ -877,6 +890,13 @@ export const translations: Record<Locale, Translation> = {
       blurb:
         'Open to projects, collaborations and sharp conversations on software engineering and applied AI — in Portuguese or English.',
       askCta: 'Or query the dossier / check role fit (/fit) →',
+      arcadeLink: 'Follow the signal',
+      arcadeHint: ' — open secret optical bench Lúmen',
+      easterEggTag: 'Signal detected',
+      easterEggSubtitle: 'optical bench',
+      easterEggBody:
+        'You found the hidden lab: 08 light circuits, deterministic daily signal, and a shareable circuit editor.',
+      easterEggCta: 'Open bench',
       form: {
         heading: 'Or send a message right here',
         name: 'Name',

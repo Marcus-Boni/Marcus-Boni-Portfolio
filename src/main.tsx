@@ -7,6 +7,7 @@ import App from '@/App'
 import { liftServerDocument } from '@/blog/lib/server-document'
 import { SiteContentProvider } from '@/content/SiteContentContext'
 import { LanguageProvider } from '@/i18n/LanguageContext'
+import { registerConsoleEasterEgg } from '@/lib/console-easter-egg'
 
 // The admin bundle (Firebase Auth/Firestore + editor UI) is code-split so the
 // public site never downloads it. (Entry file — fast-refresh rule N/A.)
@@ -25,13 +26,27 @@ const BlogApp = lazy(() => import('@/blog/BlogApp'))
 // eslint-disable-next-line react-refresh/only-export-components
 const AgentPage = lazy(() => import('@/agent/AgentPage'))
 
+// eslint-disable-next-line react-refresh/only-export-components
+const ArcadePage = lazy(() => import('@/arcade/ArcadePage'))
+
 const root = document.getElementById('root')!
 liftServerDocument(root)
+registerConsoleEasterEgg()
 
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
+        <Route
+          path="/arcade"
+          element={
+            <LanguageProvider>
+              <Suspense fallback={<div aria-busy="true" className="min-h-svh bg-ink" />}>
+                <ArcadePage />
+              </Suspense>
+            </LanguageProvider>
+          }
+        />
         <Route
           path="/admin/*"
           element={

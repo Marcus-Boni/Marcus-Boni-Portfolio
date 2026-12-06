@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLenis } from 'lenis/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+
+import { LUMEN_UNLOCK_EVENT } from '@/components/layout/ArcadeEasterEgg'
 
 import { useSiteContent } from '@/content/SiteContentContext'
 import { sectionIds } from '@/data/profile'
@@ -53,6 +55,20 @@ export function Header() {
   const { profile, socials } = content
   const { scrolled, hidden } = useScrollHeader(open)
   const menuButtonRef = useMagnetic<HTMLButtonElement>(0.3)
+  const logoTapsRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 })
+
+  const handleLogoTap = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const now = event.timeStamp
+    const prev = logoTapsRef.current
+    const count = now - prev.lastAt < 1800 ? prev.count + 1 : 1
+    logoTapsRef.current = { count, lastAt: now }
+    if (count >= 5) {
+      logoTapsRef.current = { count: 0, lastAt: 0 }
+      window.dispatchEvent(new CustomEvent(LUMEN_UNLOCK_EVENT))
+      return
+    }
+    goTo('hero')
+  }
 
   useEffect(() => {
     if (open) lenis?.stop()
@@ -89,7 +105,7 @@ export function Header() {
         />
         <div className="flex items-center justify-between px-5 py-4 md:px-8">
           <button
-            onClick={() => goTo('hero')}
+            onClick={handleLogoTap}
             className="font-display-italic text-2xl leading-none text-bone"
             aria-label={t.header.backHome}
           >

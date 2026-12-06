@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { Cursor } from '@/components/cursor/Cursor'
 import { restoreSiteHead } from '@/blog/lib/seo'
 import { AgentLauncher } from '@/components/layout/AgentLauncher'
+import { ArcadeEasterEgg } from '@/components/layout/ArcadeEasterEgg'
 import { CodeTooth } from '@/components/layout/CodeTooth'
 import { Header } from '@/components/layout/Header'
 import { SectionRail } from '@/components/layout/SectionRail'
@@ -81,6 +82,7 @@ export default function App() {
       <Header />
       <SectionRail />
       <AgentLauncher />
+      <ArcadeEasterEgg />
 
       {/* under the content: `main` is isolated so it paints over this layer */}
       <CodeTooth />

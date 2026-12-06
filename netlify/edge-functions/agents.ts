@@ -65,9 +65,8 @@ export default async function handler(request: Request, context: Context) {
 
   // ── Pages this function owns a representation of ────────────────────────
   //
-  // Only here is negotiation this function's business. `/admin` is excluded
-  // deliberately: it is an authenticated app with no document to serve.
-  if (kind !== null && kind !== 'admin') {
+  // The admin and arcade are interactive apps with no Markdown document.
+  if (kind !== null && kind !== 'admin' && kind !== 'arcade') {
     const chosen = negotiate(accept)
 
     // Nothing this site produces is acceptable to the client. Scoped to these
@@ -132,7 +131,7 @@ export default async function handler(request: Request, context: Context) {
  */
 async function buildMarkdown(
   url: URL,
-  kind: Exclude<RouteKind, 'admin'>,
+  kind: Exclude<RouteKind, 'admin' | 'arcade'>,
 ): Promise<MarkdownDoc | Response | null> {
   switch (kind) {
     case 'home':
@@ -269,6 +268,7 @@ export const config: Config = {
     '/assets/*',
     '/admin',
     '/admin/*',
+    '/arcade',
     // `api.ts` owns everything under /api, errors included.
     '/api/*',
     // `/agent/v1/*` hosts JSON/SSE edge endpoints (`agent-publish`, `agent-chat`).
