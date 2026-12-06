@@ -46,6 +46,9 @@ function redirectRules(): Rule[] {
 describe('matchRoute', () => {
   const cases: [pathname: string, expected: ReturnType<typeof matchRoute>][] = [
     ['/', 'home'],
+    ['/arcade', 'arcade'],
+    ['/arcade/', 'arcade'],
+    ['/arcade/missing', null],
     ['/ask', 'ask'],
     ['/ask/', 'ask'],
     ['/en/ask', 'ask'],

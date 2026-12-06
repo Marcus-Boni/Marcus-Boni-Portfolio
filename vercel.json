@@ -8,10 +8,14 @@
     }
   ],
   "rewrites": [
+    { "source": "/arcade", "destination": "/index.html" },
     { "source": "/developers", "destination": "/developers.html" },
     { "source": "/blog", "destination": "/index.html" },
     { "source": "/blog/:slug", "destination": "/index.html" },
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/admin/:path*", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/arcade", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ]
 }

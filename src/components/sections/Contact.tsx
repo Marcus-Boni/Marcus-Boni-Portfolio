@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 import { useSiteContent } from '@/content/SiteContentContext'
 import { useMagnetic } from '@/hooks/useMagnetic'
 import { useScramble } from '@/hooks/useScramble'
@@ -103,9 +105,25 @@ export function Contact() {
           </ul>
 
           <div className="flex flex-col items-start gap-1 text-left md:items-end md:text-right">
-            <span className="font-display-italic text-2xl">
-              mb<span className="text-ember">.</span>
-            </span>
+            <div className="flex items-center gap-4">
+              <span className="font-display-italic text-2xl">
+                mb<span className="text-ember">.</span>
+              </span>
+              <Link
+                to="/arcade"
+                data-cursor="link"
+                className="group inline-flex min-h-11 items-center gap-2 font-mono text-[11px] text-bone-dim underline decoration-line underline-offset-4 transition-colors hover:text-ember hover:decoration-ember focus-visible:text-ember"
+              >
+                <span
+                  aria-hidden
+                  className="inline-flex size-3 items-center justify-center rounded-full border border-line transition-colors duration-300 group-hover:border-ember"
+                >
+                  <span className="size-1 rounded-full bg-ember transition-transform duration-300 group-hover:scale-125" />
+                </span>
+                {t.contact.arcadeLink}
+                <span className="sr-only">{t.contact.arcadeHint}</span>
+              </Link>
+            </div>
             <span className="font-mono text-[10px] tracking-[0.2em] text-smoke uppercase">
               © {new Date().getFullYear()} {profile.name}
             </span>

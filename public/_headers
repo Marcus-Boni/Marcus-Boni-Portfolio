@@ -73,6 +73,9 @@
 /kit/downloads/front-end-kit.md
   Content-Type: text/markdown; charset=utf-8
 
+/arcade
+  X-Robots-Tag: noindex
+
 # Management and machine endpoints are reachable without being search results.
 /admin
   X-Robots-Tag: noindex, nofollow

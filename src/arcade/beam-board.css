@@ -1,0 +1,349 @@
+.beam-board {
+  --bench-etch: #343a3d;
+  --bench-signal: #ff702f;
+  --bench-dichroic: #7fe0ec;
+  color-scheme: dark;
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 25% 15%, #303538 0, transparent 64%),
+    linear-gradient(145deg, #202528, #111518 65%, #191d1e);
+}
+
+.bb-map,
+.bb-turn svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bb-photonic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bb-map text {
+  font: 10px var(--font-mono);
+  text-anchor: middle;
+  fill: #c0c4bd;
+}
+
+.bb-grid-edge,
+.bb-grid,
+.bb-register,
+.bb-ruler {
+  stroke: var(--bench-etch);
+}
+.bb-grid-edge {
+  stroke-width: 1;
+}
+.bb-grid,
+.bb-register,
+.bb-pin,
+.bb-fiducial,
+.bb-machining,
+.bb-receiver-ring,
+.bb-reticle,
+.bb-lens-glint,
+.bb-knurl,
+.bb-turn-cue,
+.bb-ruler,
+.bb-fins,
+.bb-split-axis,
+.bb-portal-ring,
+.bb-portal-ticks,
+.bb-conduit,
+.bb-hint-ring {
+  fill: none;
+}
+.bb-grid {
+  stroke-width: 0.7;
+}
+.bb-ruler {
+  stroke: #5d6361;
+  stroke-opacity: 0.5;
+  stroke-width: 0.7;
+}
+.bb-register {
+  stroke: #868c85;
+  stroke-width: 1;
+}
+.bb-pin {
+  stroke: #66716b;
+  stroke-width: 1;
+  opacity: 0.65;
+}
+.bb-hole {
+  fill: #0b1012;
+  stroke: #4b5554;
+  stroke-width: 0.75;
+}
+.bb-fiducial {
+  stroke: #9c9f92;
+  stroke-width: 1;
+}
+.bb-foot {
+  fill: #080a0b;
+  stroke: #111516;
+  stroke-width: 1.8;
+}
+.bb-outline {
+  stroke: #858c87;
+  stroke-width: 0.6;
+}
+.bb-fins {
+  stroke: #252a29;
+  stroke-width: 2.6;
+}
+.bb-machining {
+  stroke: #969c96;
+  stroke-width: 0.9;
+}
+.bb-knurl {
+  stroke: #b8bcb0;
+  stroke-opacity: 0.78;
+  stroke-width: 1.65;
+  stroke-dasharray: 0.8 2;
+}
+.bb-bolts circle {
+  fill: #1b2022;
+  stroke: #9ca39d;
+  stroke-width: 0.85;
+}
+.bb-lens-glint {
+  stroke: #c9e0dc;
+  stroke-opacity: 0.72;
+  stroke-width: 1;
+}
+.bb-glass {
+  stroke: #3b5056;
+  stroke-width: 0.9;
+}
+.bb-mirror-face {
+  stroke: #f3fffb;
+  stroke-width: 1.25;
+}
+.bb-clips {
+  fill: #565e5f;
+  stroke: #a1a7a1;
+  stroke-width: 0.65;
+}
+
+/* ── Beam Splitter hardware ─────────────────────────────── */
+.bb-split-axis {
+  stroke: #647b82;
+  stroke-opacity: 0.45;
+  stroke-width: 0.7;
+  stroke-dasharray: 2 2;
+}
+.bb-dichroic {
+  stroke: #3f6e78;
+  stroke-width: 0.75;
+}
+.bb-dichroic-edge {
+  stroke: #e9ffff;
+  stroke-opacity: 0.9;
+  stroke-width: 0.95;
+}
+.bb-brass-clips {
+  fill: #6a5e4a;
+  stroke: #cfc1a5;
+  stroke-width: 0.65;
+}
+
+/* ── Fiber Coupler (Portal) hardware ────────────────────── */
+.bb-conduit {
+  stroke: #6a6d65;
+  stroke-opacity: 0.24;
+  stroke-width: 0.9;
+  stroke-dasharray: 3 4;
+}
+.bb-conduit-lit {
+  stroke: var(--bench-signal);
+  stroke-opacity: 0.46;
+}
+.bb-portal-well {
+  fill: #0d1215;
+  stroke: #566263;
+  stroke-width: 0.8;
+}
+.bb-portal-ring {
+  stroke: #b9a487;
+  stroke-width: 1.1;
+}
+.bb-portal-ticks {
+  stroke: #969e95;
+  stroke-width: 1;
+}
+.bb-map text.bb-portal-glyph {
+  font: 11px var(--font-mono);
+  fill: #dfd9cc;
+}
+.bb-portal-lit .bb-portal-ring {
+  stroke: var(--bench-signal);
+  stroke-width: 1.45;
+}
+.bb-portal-lit text.bb-portal-glyph {
+  fill: #ffe2b0;
+}
+
+/* ── Beam & Receiver ────────────────────────────────────── */
+.bb-beam-halo {
+  stroke: #ff521e;
+  stroke-width: 14;
+  opacity: 0.12;
+  filter: blur(3px);
+}
+.bb-beam-aura {
+  stroke: #ff5929;
+  stroke-width: 5;
+  opacity: 0.39;
+}
+.bb-beam-line {
+  stroke: var(--bench-signal);
+  stroke-width: 2.6;
+}
+.bb-beam-core {
+  stroke: #ffdeb0;
+  stroke-width: 0.85;
+}
+.bb-strike {
+  fill: #fff6d9;
+}
+.bb-emitter-tip {
+  fill: var(--bench-signal);
+}
+.bb-emitter-light {
+  stroke: #ffe5af;
+  stroke-width: 1.6;
+}
+.bb-aperture {
+  fill: #11171a;
+  stroke: #9a9d93;
+  stroke-width: 0.6;
+}
+.bb-blocker-hit .bb-aperture {
+  stroke: #ff8e4c;
+}
+.bb-receiver-ring {
+  stroke: #a4b3b2;
+  stroke-width: 0.8;
+}
+.bb-receiver-center {
+  fill: #dae7de;
+}
+.bb-reticle {
+  stroke: #bdc3b4;
+  stroke-width: 1.2;
+}
+.bb-received .bb-receiver-ring,
+.bb-received .bb-reticle {
+  stroke: var(--bench-signal);
+}
+.bb-received .bb-receiver-center {
+  fill: #ffd495;
+  stroke: var(--bench-signal);
+  stroke-width: 1.4;
+}
+.bb-pulse {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bb-hint-ring {
+  stroke: #ffae68;
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+
+/* ── Interactive Overlays ───────────────────────────────── */
+.bb-turn {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bb-turn[aria-disabled='true'] {
+  cursor: default;
+}
+.bb-turn:focus-visible,
+.bb-cell-edit:focus-visible {
+  outline: 2px solid #ffae72;
+  outline-offset: -3px;
+}
+.bb-turn-cue {
+  opacity: 0;
+  stroke: #ffd5a5;
+  stroke-width: 1.15;
+}
+.bb-turn:focus-visible .bb-turn-cue,
+.bb-turn:not([aria-disabled='true']):active .bb-turn-cue {
+  opacity: 1;
+}
+
+.bb-cell-edit {
+  position: absolute;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: crosshair;
+  touch-action: manipulation;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.bb-cell-edit:hover {
+  border-color: rgba(255, 112, 47, 0.65);
+  background: rgba(255, 112, 47, 0.08);
+}
+
+@media (hover: hover) {
+  .bb-turn:not([aria-disabled='true']):hover .bb-turn-cue {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bb-rotor {
+    transition: transform 190ms var(--ease-out-expo);
+  }
+  .bb-iris {
+    transition: transform 280ms var(--ease-out-expo);
+  }
+  .bb-received .bb-iris {
+    transform: rotate(45deg);
+  }
+  .bb-hint-ring {
+    animation: bb-hint-spin 6s linear infinite;
+  }
+  @keyframes bb-hint-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .bb-pulse {
+    stroke: #fff8db;
+    stroke-width: 2.3;
+    stroke-dasharray: 0.08 1;
+    animation: bb-transmit 560ms ease-out;
+  }
+  @keyframes bb-transmit {
+    0% {
+      opacity: 0;
+      stroke-dashoffset: 0.08;
+    }
+    12%,
+    82% {
+      opacity: 0.94;
+    }
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -1;
+    }
+  }
+}
