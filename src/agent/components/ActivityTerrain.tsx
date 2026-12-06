@@ -898,6 +898,7 @@ export function ActivityTerrain({
         onPointerLeave={handlePointerLeave}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        data-cursor="drag"
         className={cn(
           'block h-56 w-full touch-pan-y outline-none focus-visible:ring-1 focus-visible:ring-ember focus-visible:ring-inset sm:h-64',
           dragging ? 'cursor-grabbing' : 'cursor-grab',

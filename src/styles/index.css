@@ -436,13 +436,38 @@ textarea {
   caret-color: var(--color-ember);
 }
 
-/* Custom cursor takes over on precise pointers only */
+/* Custom cursor takes over on precise pointers only. Unlayered on purpose:
+   it has to beat every `cursor-*` utility, or the OS pointer draws twice. */
 @media (pointer: fine) {
   .cursor-takeover,
-  .cursor-takeover a,
-  .cursor-takeover button,
-  .cursor-takeover [role='button'] {
+  .cursor-takeover * {
     cursor: none;
+  }
+
+  /* editable fields keep the native caret; the custom pointer steps aside */
+  .cursor-takeover
+    :is(
+      input:not(
+          [type='checkbox'],
+          [type='radio'],
+          [type='range'],
+          [type='button'],
+          [type='submit'],
+          [type='reset'],
+          [type='file'],
+          [type='color']
+        ),
+      textarea,
+      [contenteditable='true'],
+      [contenteditable='']
+    ) {
+    cursor: text;
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
   }
 }
 
