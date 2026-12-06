@@ -1,5 +1,5 @@
 /**
- * The front-end kit: the seventeen tools of the journal entry "Minha caixa de
+ * The front-end kit: the eighteen tools of the journal entry "Minha caixa de
  * ferramentas de front-end", as one page and three downloads.
  *
  * This list is the single source. `tests/kit.test.ts` renders it into the
@@ -47,7 +47,7 @@ export const KIT_DOWNLOADS: Record<KitLocale, { bookmarks: string; markdown: str
   },
 }
 /** When the links and licenses were last checked against their own pages. */
-export const KIT_CHECKED = '2026-11-25'
+export const KIT_CHECKED = '2026-12-04'
 
 export const KIT_SHELVES: KitShelf[] = [
   {
@@ -113,6 +113,15 @@ export const KIT_SHELVES: KitShelf[] = [
           en: 'React charts on d3 and Motion, from area and bar charts to Sankey and choropleth maps.',
         },
         license: MIT,
+      },
+      {
+        name: 'Animate UI',
+        url: 'https://animate-ui.com/docs',
+        description: {
+          pt: 'Primitivas animadas com Motion para Radix UI, Base UI e React Aria — anima o shadcn/ui trocando só o import — mais ícones animados e fundos.',
+          en: 'Animated Motion primitives for Radix UI, Base UI and React Aria — animates shadcn/ui with an import swap — plus animated icons and backgrounds.',
+        },
+        license: { pt: 'MIT + Commons Clause', en: 'MIT + Commons Clause' },
       },
     ],
   },
@@ -283,12 +292,12 @@ const COPY = {
     ogLocale: 'pt_BR',
     title: 'Kit de front-end — Marcus Boni',
     description:
-      'Dezessete ferramentas para construir interfaces em um link só: componentes, movimento, 3D, skills para agentes e pesquisa de marca. Com favoritos para importar e Markdown para baixar.',
+      'Dezoito ferramentas para construir interfaces em um link só: componentes, movimento, 3D, skills para agentes e pesquisa de marca. Com favoritos para importar e Markdown para baixar.',
     label: 'Kit 01 · Front-end',
     h1: ['Caixa de', 'ferramentas'],
     lead:
-      'Os dezessete endereços que eu abro antes de desenhar uma interface, em seis prateleiras. Todos podem ser usados de graça; a licença está ao lado de cada um.',
-    stats: (tools: number, shelves: number) => [`${tools} ferramentas`, `${shelves} prateleiras`, 'Conferido em nov. 2026'],
+      'Os dezoito endereços que eu abro antes de desenhar uma interface, em seis prateleiras. Todos podem ser usados de graça; a licença está ao lado de cada um.',
+    stats: (tools: number, shelves: number) => [`${tools} ferramentas`, `${shelves} prateleiras`, 'Conferido em dez. 2026'],
     bookmarks: 'Baixar favoritos',
     markdown: 'Baixar Markdown',
     copyLinks: 'Copiar todos os links',
@@ -311,7 +320,7 @@ const COPY = {
     entryText: 'O registro do Diário explica cada ferramenta, com exemplos tirados deste site e o que conferir antes de copiar.',
     entryLink: 'Ler o registro completo',
     licenseNote:
-      'Licenças conferidas nas páginas de cada projeto em 25 de novembro de 2026. Antes de levar um componente para um projeto de cliente, confira a licença dele.',
+      'Licenças conferidas nas páginas de cada projeto em 4 de dezembro de 2026. Antes de levar um componente para um projeto de cliente, confira a licença dele.',
     otherLang: 'English',
     otherLangLabel: 'Read this kit in English',
     home: 'Início',
@@ -325,7 +334,7 @@ const COPY = {
     folder: 'Kit de front-end — Marcus Boni',
     kitPage: 'Página do kit',
     mdIntro:
-      'Dezessete ferramentas que eu abro antes de desenhar uma interface, em seis prateleiras. Todas podem ser usadas de graça; a licença está ao lado de cada uma.',
+      'Dezoito ferramentas que eu abro antes de desenhar uma interface, em seis prateleiras. Todas podem ser usadas de graça; a licença está ao lado de cada uma.',
     mdPage: 'Página do kit',
     mdEntry: 'Registro completo',
     mdChecked: 'Licenças conferidas em',
@@ -336,12 +345,12 @@ const COPY = {
     ogLocale: 'en_US',
     title: 'Front-end kit — Marcus Boni',
     description:
-      'Seventeen tools for building interfaces in one link: components, motion, 3D, skills for agents and brand research. With bookmarks to import and Markdown to download.',
+      'Eighteen tools for building interfaces in one link: components, motion, 3D, skills for agents and brand research. With bookmarks to import and Markdown to download.',
     label: 'Kit 01 · Front-end',
     h1: ['Front-end', 'toolbox'],
     lead:
-      'The seventeen addresses I open before designing an interface, on six shelves. All of them can be used for free; the license sits next to each one.',
-    stats: (tools: number, shelves: number) => [`${tools} tools`, `${shelves} shelves`, 'Checked Nov 2026'],
+      'The eighteen addresses I open before designing an interface, on six shelves. All of them can be used for free; the license sits next to each one.',
+    stats: (tools: number, shelves: number) => [`${tools} tools`, `${shelves} shelves`, 'Checked Dec 2026'],
     bookmarks: 'Download bookmarks',
     markdown: 'Download Markdown',
     copyLinks: 'Copy all links',
@@ -364,7 +373,7 @@ const COPY = {
     entryText: 'The Journal entry explains every tool, with examples taken from this site and what to check before copying.',
     entryLink: 'Read the full entry',
     licenseNote:
-      "Licenses checked on each project's own pages on 25 November 2026. Before taking a component into a client project, check its license.",
+      "Licenses checked on each project's own pages on 4 December 2026. Before taking a component into a client project, check its license.",
     otherLang: 'Português',
     otherLangLabel: 'Ler este kit em português',
     home: 'Home',
@@ -378,7 +387,7 @@ const COPY = {
     folder: 'Front-end kit — Marcus Boni',
     kitPage: 'Kit page',
     mdIntro:
-      'Seventeen tools I open before designing an interface, on six shelves. All of them can be used for free; the license sits next to each one.',
+      'Eighteen tools I open before designing an interface, on six shelves. All of them can be used for free; the license sits next to each one.',
     mdPage: 'Kit page',
     mdEntry: 'Full entry',
     mdChecked: 'Licenses checked on',

@@ -144,3 +144,26 @@ Biblioteca aberta de gráficos React distribuída pelo registro shadcn.
 - **Onde cabe:** painel de audiência do `/admin` (`src/admin/components/charts.tsx`)
   e gráficos dentro de posts. O painel não usa paleta categórica de propósito;
   veja `docs/ANALYTICS.md` antes de trocar qualquer gráfico.
+
+### Animate UI — <https://animate-ui.com/docs>
+
+Primitivas animadas *drop-in* sobre Motion para Radix UI, Base UI e React Aria,
+mantendo a estrutura, os estilos e a API dos componentes do `shadcn/ui`. Também
+distribui ícones animados (Lucide e Hugeicons), fundos e botões estilizados
+pelo registro shadcn. Lista completa em <https://animate-ui.com/llms.txt>.
+
+- **Instalação (primitivas):** `npm install @animate-ui/react motion` e
+  `npx @animate-ui/cli@latest animate all` (exige React 19 e Node 22.12+ para o
+  CLI).
+- **Instalação (registro shadcn):** `"@animate-ui": "https://animate-ui.com/r/{name}.json"`
+  no `components.json` e `npx shadcn@latest add @animate-ui/<nome>` (ex.:
+  `@animate-ui/icons-lucide-bell`, `@animate-ui/backgrounds-stars`).
+- **Skill para agentes:** `npx skills add imskyleen/animate-ui`.
+- **Dependências:** `motion`, React 19 e a biblioteca de primitivas já usada no
+  projeto (`radix-ui`, `@base-ui/react` ou `react-aria-components`).
+- **Licença:** MIT + Commons Clause. Uso pessoal e comercial em aplicações e
+  produtos liberado; revender ou redistribuir os componentes em si, não.
+- **Mais úteis aqui:** primitivas de Dialog, Dropdown Menu, Popover, Tooltip,
+  Tabs, Accordion, Drawer e Sidebar; Auto Height, Highlight, Sliding Number,
+  Theme Toggler (View Transitions API) e ícones animados no `/admin` e em
+  demonstrações interativas do Diário.

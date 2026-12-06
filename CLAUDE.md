@@ -19,9 +19,10 @@ pnpm test     # vitest run
   componentes, regras de acessibilidade). Os tokens vivem no `@theme` de
   `src/styles/index.css`.
 - **Referências de componentes e motion:** `docs/UI_REFERENCES.md` cataloga
-  React Bits, Skiper UI, Componentry, KokonutUI e Bklit UI, com instalação,
-  licença, o que serve para este projeto e o que já foi portado. A regra é
-  estudar o padrão e portar para as primitivas daqui; instalar é exceção.
+  React Bits, Skiper UI, Componentry, KokonutUI, Bklit UI e Animate UI, com
+  instalação, licença, o que serve para este projeto e o que já foi portado. A
+  regra é estudar o padrão e portar para as primitivas daqui; instalar é
+  exceção.
 - **Texto:** toda cópia vai em `src/i18n/translations.tsx`, nos dois idiomas
   (a interface `Translation` quebra o build se faltar um).
 - **Primitivas de motion que já existem** — use antes de criar outra:

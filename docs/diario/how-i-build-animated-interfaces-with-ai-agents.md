@@ -152,7 +152,7 @@ export async function createWebGpuVgpuEngine(canvas: HTMLCanvasElement) {
 
 Many memorable interfaces do not need a full 3D world — they earn polish from **one well-crafted signature element**: a real interactive map, a tactile control or a sharply choreographed data panel.
 
-Alongside the registries already covered in [my front-end toolbox](/en/blog/caixa-de-ferramentas-front-end) (shadcn/ui, React Bits, Skiper UI, Componentry, KokonutUI and Bklit UI), four tools come up often when elevating a product surface:
+Alongside the registries already covered in [my front-end toolbox](/en/blog/caixa-de-ferramentas-front-end) (shadcn/ui, React Bits, Skiper UI, Componentry, KokonutUI, Bklit UI and Animate UI), four tools come up often when elevating a product surface:
 
 - **[mapcn](https://www.mapcn.dev/)** — drop-in MapLibre maps with markers and routes built for React, Tailwind and shadcn, styled to belong inside the product rather than looking like a pasted iframe.
 - **[Spline](https://spline.design/)** — fast visual iteration for lighting, glass materials and lightweight interactive 3D props before deciding whether to port to Three.js or a custom shader.
@@ -227,7 +227,7 @@ It is that combination — **curated visual taste, GPU and motion discipline, an
 
 ::dossier-ask{q="How does Marcus structure front-end architecture, motion systems and high-craft interfaces with AI agents?" lens="engineer" label="Explore in Dossier"}
 
-[^toolbox]: If you are looking for the direct catalog of seventeen free tools with licenses and install commands, it stays separate in [My front-end toolbox](/en/blog/caixa-de-ferramentas-front-end) and [/en/kit/front-end](/en/kit/front-end).
+[^toolbox]: If you are looking for the direct catalog of eighteen free tools with licenses and install commands, it stays separate in [My front-end toolbox](/en/blog/caixa-de-ferramentas-front-end) and [/en/kit/front-end](/en/kit/front-end).
 [^firecrawl]: On client work, before opening any inspiration gallery I run primary-source research on the client's real brand (official site, brand guidelines and Firecrawl extraction) so tokens come from the client's identity rather than guesswork.
 [^revert]: In React, every GSAP timeline belongs inside `gsap.context()` (or `useGSAP`) with `ctx.revert()` on unmount. Without cleanup, route transitions leave orphaned tweens and ScrollTriggers fighting over the DOM.
 [^contrast]: On this site, `tests/theme.test.ts` automatically computes WCAG AA contrast ratios for every `light-dark()` token pair straight from the stylesheet on every test run.
