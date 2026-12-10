@@ -1,5 +1,5 @@
 {
-  "count": 7,
+  "count": 8,
   "items": [
     {
       "id": "01",
@@ -117,6 +117,24 @@
         "AI"
       ],
       "repositoryUrl": "https://github.com/Marcus-Boni/Opt-news"
+    },
+    {
+      "id": "08",
+      "title": "Sítio Recanto dos Amigos",
+      "year": "2026",
+      "description": {
+        "pt": "Site em Astro, React, Tailwind v4 e GSAP/Lenis que narra um dia no sítio da manhã à noite, com planta ilustrada interativa em SVG, galeria acessível e entrega para agentes de IA (llms.txt, JSON-LD e Markdown).",
+        "en": "Rental site in Astro, React, Tailwind v4 and GSAP/Lenis walking through a day from morning to night, with an interactive SVG map, accessible gallery and agent-ready delivery (llms.txt, JSON-LD and Markdown)."
+      },
+      "stack": [
+        "Astro",
+        "React",
+        "Tailwind CSS",
+        "GSAP",
+        "Netlify"
+      ],
+      "repositoryUrl": "https://github.com/Marcus-Boni/Sitio-Recanto-dos-Amigos",
+      "liveUrl": "https://sitiorecantodosamigos.com.br"
     }
   ]
 }

@@ -54,6 +54,8 @@ export interface Translation {
     viewOnGithub: string
     watchDemo: string
     github: string
+    liveSite: string
+    visitSite: string
     demoBadge: string
     others: (count: number) => string
     archive: string
@@ -405,6 +407,8 @@ export const translations: Record<Locale, Translation> = {
       viewOnGithub: 'Ver no GitHub',
       watchDemo: 'Assistir demo',
       github: 'GitHub',
+      liveSite: 'Site',
+      visitSite: 'Visitar site',
       demoBadge: 'Demo',
       others: (count) => `+ ${count} outros experimentos`,
       archive: 'Arquivo completo →',
@@ -796,6 +800,8 @@ export const translations: Record<Locale, Translation> = {
       viewOnGithub: 'View on GitHub',
       watchDemo: 'Watch demo',
       github: 'GitHub',
+      liveSite: 'Live site',
+      visitSite: 'Visit site',
       demoBadge: 'Demo',
       others: (count) => `+ ${count} other experiments`,
       archive: 'Full archive →',

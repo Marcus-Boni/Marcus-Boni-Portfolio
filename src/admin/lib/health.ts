@@ -75,6 +75,9 @@ export function projectIssues(project: Project): string[] {
   if (project.stack.length === 0) issues.push('sem stack')
   if (!project.url.trim()) issues.push('sem link')
   else if (!isValidUrl(project.url)) issues.push('link inválido')
+  if (project.liveUrl?.trim() && !isValidUrl(project.liveUrl)) {
+    issues.push('link do site inválido')
+  }
   if (!/^\d{4}$/.test(project.year)) issues.push('ano fora do formato AAAA')
   return issues
 }

@@ -53,6 +53,7 @@ export interface ApiProject {
   description: Localized
   stack: string[]
   repositoryUrl: string
+  liveUrl?: string
 }
 
 export interface ApiEngagement {
@@ -126,6 +127,7 @@ export function apiProjects(): ApiCollection<ApiProject> {
     description: project.description,
     stack: [...project.stack],
     repositoryUrl: project.url,
+    ...(project.liveUrl ? { liveUrl: project.liveUrl } : {}),
   }))
   return { count: items.length, items }
 }

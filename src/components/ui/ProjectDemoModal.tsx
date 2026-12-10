@@ -366,7 +366,7 @@ function ScreeningPlayer({
   return (
     <div ref={stageRef} className="flex min-h-0 flex-1 flex-col bg-ink">
       <div className="relative flex min-h-0 flex-1 items-center justify-center bg-ink">
-        <div className="relative aspect-video max-h-[calc(100dvh-15.5rem)] w-full overflow-hidden">
+        <div className="relative aspect-video max-h-[calc(100dvh-17.5rem)] w-full overflow-hidden">
           <video
             ref={videoRef}
             src={project.demo.video}
@@ -697,6 +697,22 @@ export function ProjectDemoModal({
               </div>
 
               <div className="flex items-center gap-2 sm:gap-3">
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-cursor="link"
+                    onClick={() =>
+                      trackEvent('outbound_click', { label: `${project.title} (modal site)` })
+                    }
+                    className="inline-flex h-9 items-center gap-2 border border-ember/70 px-3 font-mono text-[10px] tracking-[0.2em] text-ember uppercase transition-colors hover:border-ember hover:bg-ember hover:text-ink"
+                  >
+                    <span>{t.work.visitSite}</span>
+                    <ArrowUpRightIcon className="size-3.5" />
+                  </a>
+                )}
+
                 <a
                   href={project.url}
                   target="_blank"
@@ -740,15 +756,15 @@ export function ProjectDemoModal({
 
             {/* ── Bottom description + Reel Switcher ── */}
             <footer className="border-t border-line bg-ink px-4 py-3 sm:px-6">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p className="line-clamp-2 max-w-2xl text-xs leading-relaxed text-bone-dim sm:text-sm">
+              <div className="flex flex-col gap-2.5">
+                <p className="line-clamp-2 max-w-3xl text-xs leading-relaxed text-bone-dim sm:text-sm">
                   {project.description[locale]}
                 </p>
 
                 {projects.length > 1 && (
                   <nav
                     aria-label={t.work.modal.reelLabel}
-                    className="flex shrink-0 items-center gap-1.5 overflow-x-auto pb-0.5 md:pb-0"
+                    className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
                   >
                     {projects.map((item, idx) => {
                       const active = idx === activeIndex

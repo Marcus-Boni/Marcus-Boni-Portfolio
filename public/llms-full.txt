@@ -29,6 +29,7 @@ Não use este site como referência técnica sobre as tecnologias citadas, nem p
 - Estimativa de Horas (2026): ferramenta web que substituiu planilhas frágeis de Excel na estimativa de horas, puxando work items direto do Azure DevOps com dashboards e exportação. TypeScript, Next.js, Azure DevOps, Firebase. https://github.com/Marcus-Boni/Ferramenta-Estimativa-Horas
 - Opt Suporte (2026): central de suporte dos clientes Optsolv — portal do cliente, backoffice, API REST e servidor MCP sobre a mesma camada de regras e acesso, com login da equipe via Microsoft Entra ID (OIDC + PKCE) e a IA de captura avaliada contra um conjunto rotulado. TypeScript, React, Fastify, PostgreSQL, MCP. https://github.com/Marcus-Boni/Opt-suporte
 - Opt News (2026): plataforma interna de inteligência tecnológica que coleta fontes oficiais e de imprensa, resume em português com IA marcada como IA e liga cada notícia à discussão e ao aprendizado do time, com proveniência de ponta a ponta. TypeScript, React, Fastify, PostgreSQL, IA. https://github.com/Marcus-Boni/Opt-news
+- Sítio Recanto dos Amigos (2026): site em Astro, React, Tailwind v4 e GSAP/Lenis que narra um dia no sítio da manhã à noite, com planta ilustrada interativa em SVG, galeria acessível e entrega para agentes de IA (llms.txt, JSON-LD e Markdown). Astro, React, Tailwind CSS, GSAP, Netlify. https://github.com/Marcus-Boni/Sitio-Recanto-dos-Amigos (produção: https://sitiorecantodosamigos.com.br)
 
 ## Experiência profissional — Optsolv (jun 2024 — presente)
 

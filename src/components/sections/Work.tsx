@@ -377,6 +377,25 @@ function ProjectPanel({
 
           <span aria-hidden="true" className="hidden h-4 w-px bg-line sm:inline-block" />
 
+          {project.liveUrl && (
+            <>
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="view"
+                aria-label={`${project.title} — ${t.work.visitSite}`}
+                onClick={() => trackEvent('outbound_click', { label: `${project.title} (site)` })}
+                className="inline-flex min-h-11 items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-bone uppercase transition-colors hover:text-ember"
+              >
+                <span>{t.work.liveSite}</span>
+                <ArrowUpRightIcon className="size-3.5" />
+              </a>
+
+              <span aria-hidden="true" className="hidden h-4 w-px bg-line sm:inline-block" />
+            </>
+          )}
+
           <a
             href={project.url}
             target="_blank"

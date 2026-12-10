@@ -32,6 +32,9 @@ function hydrateProjects(stored: Project[] | undefined, fallback: Project[]): Pr
     if (next.home === undefined && match.home !== undefined) {
       next.home = match.home
     }
+    if (next.liveUrl === undefined && match.liveUrl !== undefined) {
+      next.liveUrl = match.liveUrl
+    }
     if (next.demo === undefined && match.demo !== undefined) {
       next.demo = structuredClone(match.demo)
     }

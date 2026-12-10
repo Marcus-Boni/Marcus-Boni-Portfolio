@@ -20,6 +20,8 @@ export interface Project {
   stack: string[]
   year: string
   url: string
+  /** Optional public production URL (shown alongside the GitHub link). */
+  liveUrl?: string
   /**
    * `false` keeps the project out of the home Work gallery. The dossier,
    * `/fit`, the API and the machine-readable copies still use it.
@@ -183,6 +185,24 @@ export const projects: Project[] = [
       video: '/demos/opt-news-film.mp4',
       preview: '/demos/opt-news-preview.mp4',
       poster: '/demos/opt-news-poster.webp',
+      duration: 22,
+    },
+  },
+  {
+    index: '08',
+    title: 'Sítio Recanto dos Amigos',
+    description: {
+      pt: 'Site em Astro, React, Tailwind v4 e GSAP/Lenis que narra um dia no sítio da manhã à noite, com planta ilustrada interativa em SVG, galeria acessível e entrega para agentes de IA (llms.txt, JSON-LD e Markdown).',
+      en: 'Rental site in Astro, React, Tailwind v4 and GSAP/Lenis walking through a day from morning to night, with an interactive SVG map, accessible gallery and agent-ready delivery (llms.txt, JSON-LD and Markdown).',
+    },
+    stack: ['Astro', 'React', 'Tailwind CSS', 'GSAP', 'Netlify'],
+    year: '2026',
+    url: 'https://github.com/Marcus-Boni/Sitio-Recanto-dos-Amigos',
+    liveUrl: 'https://sitiorecantodosamigos.com.br',
+    demo: {
+      video: '/demos/sitio-recanto-film.mp4',
+      preview: '/demos/sitio-recanto-preview.mp4',
+      poster: '/demos/sitio-recanto-poster.webp',
       duration: 22,
     },
   },

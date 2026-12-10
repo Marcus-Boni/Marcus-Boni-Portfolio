@@ -160,6 +160,11 @@ const schemas: Record<string, Json> = {
       description: { $ref: '#/components/schemas/Localized' },
       stack: { type: 'array', items: { type: 'string' } },
       repositoryUrl: { type: 'string', format: 'uri' },
+      liveUrl: {
+        type: 'string',
+        format: 'uri',
+        description: 'Optional public production URL when the project is live on the web.',
+      },
     },
   },
   ProjectCollection: collection('Project', 'Selected personal projects.'),
