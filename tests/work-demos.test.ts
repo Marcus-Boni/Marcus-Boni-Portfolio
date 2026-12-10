@@ -33,12 +33,15 @@ describe('Work curated demos & home visibility', () => {
     const shown = defaultProjects.filter((p) => p.home !== false)
     const hidden = defaultProjects.filter((p) => p.home === false)
 
-    expect(shown).toHaveLength(4)
+    expect(shown).toHaveLength(5)
     expect(hidden).toHaveLength(3)
 
     for (const project of shown) {
       expect(html).toContain(project.title)
       expect(html).toContain(`href="${project.url}"`)
+      if (project.liveUrl) {
+        expect(html).toContain(`href="${project.liveUrl}"`)
+      }
       expect(project.demo).toBeDefined()
       expect(html).toContain(`src="${project.demo!.poster}"`)
     }
@@ -49,6 +52,7 @@ describe('Work curated demos & home visibility', () => {
     }
 
     expect(html).toContain('Assistir demo')
+    expect(html).toContain('Site')
     expect(html).toContain('GitHub')
   })
 
@@ -61,20 +65,24 @@ describe('Work curated demos & home visibility', () => {
 })
 
 describe('mergeContent legacy Firestore hydration', () => {
-  it('inherits default home and demo fields without introducing undefined keys', () => {
+  it('inherits default home, liveUrl and demo fields without introducing undefined keys', () => {
     const legacyStored = defaultProjects.map((project) => {
       const copy = { ...project }
       delete copy.home
       delete copy.demo
+      delete copy.liveUrl
       return copy
     })
     const merged = mergeContent({ projects: legacyStored })
 
     const isper = merged.projects.find((p) => p.title === 'ISPer')
     const copilot = merged.projects.find((p) => p.title === 'Meeting Copilot')
+    const sitio = merged.projects.find((p) => p.title === 'Sítio Recanto dos Amigos')
 
     expect(isper?.demo?.video).toBe('/demos/isper-film.mp4')
     expect(copilot?.home).toBe(false)
+    expect(sitio?.demo?.video).toBe('/demos/sitio-recanto-film.mp4')
+    expect(sitio?.liveUrl).toBe('https://sitiorecantodosamigos.com.br')
 
     // Firestore setDoc rejects undefined properties; verify none are present.
     for (const project of merged.projects) {

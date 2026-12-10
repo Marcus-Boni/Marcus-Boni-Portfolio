@@ -689,6 +689,11 @@
           "repositoryUrl": {
             "type": "string",
             "format": "uri"
+          },
+          "liveUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Optional public production URL when the project is live on the web."
           }
         }
       },

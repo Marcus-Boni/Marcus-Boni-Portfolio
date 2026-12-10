@@ -23,6 +23,7 @@ import {
 } from '@/admin/components/ui'
 import { isValidUrl, projectIssues } from '@/admin/lib/health'
 import { useSortable } from '@/admin/lib/use-sortable'
+import { defaultSiteContent } from '@/content/defaults'
 import { makeId } from '@/content/ids'
 import type { Project, ProjectDemo } from '@/content/types'
 import { cn } from '@/lib/utils'
@@ -58,7 +59,12 @@ export function Projects() {
   const setProject = (id: string, patch: Partial<Project>) =>
     update((d) => {
       const index = d.projects.findIndex((project) => project.id === id)
-      if (index >= 0) d.projects[index] = { ...d.projects[index], ...patch }
+      if (index < 0) return d
+      const next: Project = { ...d.projects[index], ...patch }
+      if ('liveUrl' in patch && !patch.liveUrl?.trim()) {
+        delete next.liveUrl
+      }
+      d.projects[index] = next
       return d
     })
 
@@ -156,6 +162,31 @@ export function Projects() {
     (project, index) => project.index !== String(index + 1).padStart(2, '0'),
   )
 
+  // Default projects present in code that the published Firestore list does not
+  // carry yet — mirroring `missingTech` in `/admin/profile` so new showcase
+  // projects can be added to the live CMS with a single click.
+  const missingProjects = useMemo(() => {
+    const urls = new Set(projects.map((project) => project.url.trim().toLowerCase()))
+    const titles = new Set(projects.map((project) => project.title.trim().toLowerCase()))
+    return defaultSiteContent.projects.filter(
+      (project) =>
+        !urls.has(project.url.trim().toLowerCase()) &&
+        !titles.has(project.title.trim().toLowerCase()),
+    )
+  }, [projects])
+
+  const addMissingProjects = () =>
+    update((d) => {
+      for (const project of missingProjects) {
+        d.projects.push({
+          ...structuredClone(project),
+          id: makeId('proj'),
+          index: String(d.projects.length + 1).padStart(2, '0'),
+        })
+      }
+      return d
+    })
+
   /** Every technology already in use, offered as chips in the stack field. */
   const stackSuggestions = useMemo(() => {
     const all = new Set<string>()
@@ -226,6 +257,23 @@ export function Projects() {
           </>
         }
       />
+
+      {missingProjects.length > 0 && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-dashed border-line px-3 py-2.5">
+          <p className="max-w-2xl text-xs leading-relaxed text-bone-dim">
+            {missingProjects.length === 1
+              ? '1 projeto do padrão do código ainda não está na lista publicada: '
+              : `${missingProjects.length} projetos do padrão do código ainda não estão na lista publicada: `}
+            <span className="text-bone">
+              {missingProjects.map((project) => project.title).join(', ')}
+            </span>
+            .
+          </p>
+          <AdminButton size="sm" onClick={addMissingProjects}>
+            Adicionar à lista
+          </AdminButton>
+        </div>
+      )}
 
       {projects.length > 5 && (
         <SearchInput
@@ -429,7 +477,7 @@ export function Projects() {
                     <Field
                       label={
                         <span className="flex items-center gap-2">
-                          URL
+                          URL (GitHub / repositório)
                           {isValidUrl(project.url) && (
                             <a
                               href={project.url}
@@ -458,6 +506,47 @@ export function Projects() {
                         placeholder="https://github.com/…"
                         onChange={(event) =>
                           setProject(project.id!, { url: event.target.value })
+                        }
+                      />
+                    </Field>
+                  </div>
+
+                  <div className="mt-4">
+                    <Field
+                      label={
+                        <span className="flex items-center gap-2">
+                          Site publicado (opcional)
+                          {project.liveUrl && isValidUrl(project.liveUrl) && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={cn(
+                                'font-mono text-[9px] tracking-[0.14em] text-ember lowercase hover:underline',
+                                focusRing,
+                              )}
+                            >
+                              abrir ↗
+                            </a>
+                          )}
+                        </span>
+                      }
+                      hint="Exibido ao lado do GitHub no card e no player de demo."
+                      error={
+                        !project.liveUrl?.trim() || isValidUrl(project.liveUrl ?? '')
+                          ? null
+                          : 'Inclua https:// no começo'
+                      }
+                    >
+                      <TextInput
+                        type="url"
+                        value={project.liveUrl ?? ''}
+                        invalid={
+                          Boolean(project.liveUrl?.trim()) && !isValidUrl(project.liveUrl ?? '')
+                        }
+                        placeholder="https://…"
+                        onChange={(event) =>
+                          setProject(project.id!, { liveUrl: event.target.value })
                         }
                       />
                     </Field>
