@@ -324,14 +324,14 @@ function ProjectPanel({
         className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px] origin-left scale-x-0 bg-ember transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100 group-focus-within:scale-x-100"
       />
 
-      {/* Top editorial header — fixed single-line metadata so every title aligns on one baseline */}
-      <header className="relative z-10 flex items-start justify-between gap-4">
+      {/* Top editorial header — fixed single-line metadata & title so every plate aligns on one rail */}
+      <header className="relative z-10 flex shrink-0 items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="truncate font-mono text-[10px] leading-relaxed tracking-[0.24em] text-smoke uppercase">
             {project.year} — {project.stack.join(' / ')}
           </p>
-          <h3 className="mt-3 text-[clamp(2.2rem,4.4vw,3.6rem)] leading-[0.96] text-bone lg-short:mt-2 lg-short:text-[clamp(2rem,3.6vw,3rem)]">
-            <HoverItalic text={project.title} />
+          <h3 className="mt-3 text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.02] text-bone lg-short:mt-2 lg-short:text-[clamp(1.85rem,3.2vw,2.75rem)]">
+            <HoverItalic text={project.title} singleLine />
           </h3>
         </div>
 
@@ -353,12 +353,12 @@ function ProjectPanel({
       />
 
       {/* Bottom copy + explicit dual actions (always visible, AA on pure ink) */}
-      <div className="relative z-10">
-        <p className="line-clamp-2 max-w-xl text-sm leading-relaxed text-bone-dim md:text-[15px] lg-short:text-sm">
+      <div className="relative z-10 shrink-0">
+        <p className="line-clamp-2 max-w-xl text-sm leading-relaxed text-bone-dim md:text-[15px] lg:min-h-[3.25em] lg-short:text-sm">
           {project.description[locale]}
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 lg-short:mt-3.5">
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 md:flex-nowrap lg-short:mt-3.5">
           <button
             type="button"
             data-cursor="link"
