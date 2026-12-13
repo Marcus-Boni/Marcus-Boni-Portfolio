@@ -762,7 +762,7 @@ export function ProjectDemoModal({
             {/* ── Bottom description + Reel Switcher ── */}
             <footer className="relative z-10 shrink-0 border-t border-line bg-ink px-4 py-3.5 sm:px-6">
               <div className="flex flex-col gap-3">
-                <p className="line-clamp-2 max-w-3xl text-xs leading-relaxed text-bone-dim sm:text-sm">
+                <p className="line-clamp-3 max-w-4xl text-xs leading-relaxed text-bone-dim sm:text-sm">
                   {project.description[locale]}
                 </p>
 

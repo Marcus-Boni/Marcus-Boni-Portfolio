@@ -105,8 +105,8 @@ export const projects: Project[] = [
     index: '02',
     title: 'OptTime',
     description: {
-      pt: 'Plataforma full-stack de apontamento de horas integrada bidirecionalmente ao Azure DevOps, com extensão nativa e servidor MCP (16 ferramentas) para agentes de IA.',
-      en: 'Full-stack time-tracking platform synced bi-directionally with Azure DevOps, featuring a native extension and a 16-tool MCP server for AI agents.',
+      pt: 'Plataforma full-stack de apontamento de horas criada para substituir o Harvest (R$ 2.000/mês) — usada hoje por mais de 30 colaboradores, com sincronização bidirecional ao Azure DevOps, extensão nativa e servidor MCP (16 ferramentas) para agentes de IA.',
+      en: 'Full-stack time-tracking platform built to replace Harvest (R$ 2,000/mo) — used in production by 30+ teammates, with bi-directional Azure DevOps sync, a native extension, and a 16-tool MCP server for AI agents.',
     },
     stack: ['TypeScript', 'Next.js', 'PostgreSQL', 'Drizzle', 'MCP'],
     year: '2026',
