@@ -104,7 +104,7 @@ products.
 | Project | Year | Stack | What it is |
 | --- | --- | --- | --- |
 | [ISPer](https://github.com/Marcus-Boni/ISPer) | 2026 | Rust, Tauri 2, whisper.cpp, CUDA, MCP | Offline Windows voice dictation and Teams meeting transcription built on a 12-crate Rust workspace with Tauri 2 and whisper.cpp (CPU/CUDA), across 25 releases. |
-| [OptTime](https://github.com/Marcus-Boni/OptTime) | 2026 | TypeScript, Next.js, PostgreSQL, Drizzle, MCP | Full-stack time-tracking platform synced bi-directionally with Azure DevOps, featuring a native extension and a 16-tool MCP server for AI agents. |
+| [OptTime](https://github.com/Marcus-Boni/OptTime) | 2026 | TypeScript, Next.js, PostgreSQL, Drizzle, MCP | Full-stack time-tracking platform built to replace Harvest (R$ 2,000/mo) — used in production by 30+ teammates, with bi-directional Azure DevOps sync, a native extension, and a 16-tool MCP server for AI agents. |
 | [Meeting Copilot](https://github.com/Marcus-Boni/chatbot-template) | 2026 | TypeScript, Next.js, CopilotKit, pgvector, RAG | Config-driven RAG architecture for searching Teams meeting transcripts over pgvector, with mandatory source citations, workspace isolation and a retrieval evaluation harness. |
 | [Auto Daily](https://github.com/Marcus-Boni/Auto-Daily-App) | 2026 | TypeScript, Next.js, Azure DevOps, AI | Web app that synthesizes AI-assisted daily standup drafts from Azure DevOps commits and OptTime hour logs. |
 | [Estimativa de Horas](https://github.com/Marcus-Boni/Ferramenta-Estimativa-Horas) | 2026 | TypeScript, Next.js, Azure DevOps, Firebase | A web tool that replaced fragile Excel spreadsheets for task-hour estimation, pulling work items straight from Azure DevOps with dashboards and export. |
