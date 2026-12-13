@@ -138,8 +138,9 @@
         <p>
           O site tem analytics próprio, de primeira parte.
           <strong>Não usa cookies</strong>, não carrega Google Analytics nem
-          qualquer script de terceiro, e não faz geolocalização por IP. O que é
-          registrado a cada evento:
+          qualquer script de terceiro, não pede permissão de GPS e
+          <strong>não armazena endereço IP</strong>. O que é registrado a cada
+          evento:
         </p>
         <ul>
           <li>
@@ -162,14 +163,19 @@
           </li>
           <li>
             O <strong>site de origem</strong> (ou parâmetros de campanha
-            <code>utm_*</code> / <code>ref</code> presentes no link), mantidos
-            apenas na <code>sessionStorage</code> da aba para atribuir a visita
-            à origem real sem rastreamento entre sites.
+            <code>utm_*</code> / <code>ref</code> presentes no link — inclusive
+            via links curtos próprios <code>/r/…</code>), mantidos apenas na
+            <code>sessionStorage</code> da aba e removidos automaticamente da
+            barra de endereço para atribuir a visita à origem real sem
+            rastreamento entre sites.
           </li>
           <li>
-            Seu <strong>fuso horário</strong>, do qual estimo um país. É uma
-            aproximação grosseira e deliberada: prefiro saber "Brasil" por fuso
-            do que sua localização por IP.
+            <strong>Localização aproximada (país, estado e cidade)</strong>
+            lida uma única vez por sessão na borda da Netlify
+            (<code>context.geo</code>) e guardada na <code>sessionStorage</code>
+            da aba, sem armazenar endereço IP, CEP ou coordenadas; quando
+            indisponível, uso o <strong>fuso horário</strong> do navegador como
+            fallback grosseiro de país.
           </li>
         </ul>
         <p>
@@ -246,14 +252,17 @@
         <h2><b>06</b> In English</h2>
         <p>
           This is a personal portfolio. No cookies, no third-party trackers, no
-          advertising, no IP geolocation. It stores what you type into the
-          contact form (name, email, message) in order to reply, and anonymous
-          first-party analytics — a random browser-local identifier, the page
-          and event, device and browser type, referrer, and a country estimated
-          from your time zone. Analytics are kept for 12 months; messages for as
-          long as the conversation is relevant, and deleted on request.
-          Processors are Google Firebase (storage) and Netlify (hosting). To
-          exercise any data right under Brazil's LGPD, email
+          advertising, no GPS, and no stored IP addresses. It stores what you
+          type into the contact form (name, email, message) in order to reply,
+          and anonymous first-party analytics — a random browser-local
+          identifier, the page and event, device and browser type, referrer or
+          stripped UTM attribution (including first-party <code>/r/…</code>
+          short links), and coarse country/region/city read once per session at
+          Netlify’s edge without storing your IP (falling back to your browser
+          time zone). Analytics are kept for 12 months; messages for as long as
+          the conversation is relevant, and deleted on request. Processors are
+          Google Firebase (storage) and Netlify (hosting). To exercise any data
+          right under Brazil's LGPD, email
           <a href="mailto:mgalvaoboni@gmail.com">mgalvaoboni@gmail.com</a>.
         </p>
       </section>

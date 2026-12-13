@@ -17,9 +17,12 @@ import {
  *    prove list access against the query itself.
  */
 
+type DenoLike = { env?: { get?: (key: string) => string | undefined } }
+const denoEnv = (globalThis as { Deno?: DenoLike }).Deno?.env
+
 const PROJECT_ID =
-  Deno.env.get('VITE_FIREBASE_PROJECT_ID') ??
-  Deno.env.get('FIREBASE_PROJECT_ID') ??
+  denoEnv?.get?.('VITE_FIREBASE_PROJECT_ID') ??
+  denoEnv?.get?.('FIREBASE_PROJECT_ID') ??
   ''
 
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`
@@ -311,6 +314,73 @@ export async function listAllPublished(): Promise<PublishedLookup> {
 export async function listPublished(limit = 200): Promise<EdgePost[]> {
   const result = await listAllPublished()
   return result.state === 'found' ? result.posts.slice(0, limit) : []
+}
+
+/* ─── Short links ───────────────────────────────────────────────────────── */
+
+/** First-party short link stored in `short_links/{slug}`. */
+export interface EdgeShortLink {
+  slug: string
+  targetPath: string
+  utmSource: string
+  utmMedium: string
+  utmCampaign?: string
+  label?: string
+}
+
+export type ShortLinkLookup =
+  | { state: 'found'; link: EdgeShortLink }
+  | { state: 'missing' }
+  | { state: 'unavailable' }
+
+/**
+ * Single-document lookup for `short_links/{slug}` via the Firestore REST API.
+ *
+ * Uses a tighter 4 s timeout so a redirect never stalls the visitor's navigation;
+ * any 404/403 is `missing`, and any 5xx/network/unconfigured case is `unavailable`.
+ */
+export async function lookupShortLink(
+  slug: string,
+  options: { projectId?: string; fetchImpl?: typeof fetch } = {},
+): Promise<ShortLinkLookup> {
+  const projectId = options.projectId ?? PROJECT_ID
+  if (!projectId || !slug) return { state: 'unavailable' }
+  const base =
+    options.projectId !== undefined
+      ? `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`
+      : BASE
+  const fetchFn = options.fetchImpl ?? fetch
+
+  try {
+    const response = await fetchFn(`${base}/short_links/${encodeURIComponent(slug)}`, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(4000),
+    })
+    if (response.status === 404 || response.status === 403) return { state: 'missing' }
+    if (!response.ok) return { state: 'unavailable' }
+    const data = (await response.json()) as {
+      name?: string
+      fields?: Record<string, FsValue>
+    }
+    if (!data.name || !data.fields) return { state: 'missing' }
+    const targetPath = str(data.fields.targetPath)
+    if (!targetPath) return { state: 'missing' }
+    const utmCampaign = str(data.fields.utmCampaign)
+    const label = str(data.fields.label)
+    return {
+      state: 'found',
+      link: {
+        slug: data.name.split('/').pop() ?? slug,
+        targetPath,
+        utmSource: str(data.fields.utmSource),
+        utmMedium: str(data.fields.utmMedium),
+        ...(utmCampaign ? { utmCampaign } : {}),
+        ...(label ? { label } : {}),
+      },
+    }
+  } catch {
+    return { state: 'unavailable' }
+  }
 }
 
 /* ─── Escaping ──────────────────────────────────────────────────────────── */

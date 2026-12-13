@@ -11,7 +11,7 @@ import { Cursor } from '@/components/cursor/Cursor'
 import { CodeTooth } from '@/components/layout/CodeTooth'
 import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import type { Locale } from '@/i18n/translations'
-import { trackEvent } from '@/lib/analytics'
+import { captureAttributionAndCleanUrl, trackEvent } from '@/lib/analytics'
 
 /**
  * The post page carries the entire Markdown renderer (react-markdown + the
@@ -50,6 +50,7 @@ function RouteChange() {
       prev !== null && canonicalDocumentPath(prev) === canonicalDocumentPath(pathname)
 
     if (!sameEditionDocument) {
+      captureAttributionAndCleanUrl()
       window.scrollTo({ top: 0, behavior: 'instant' })
       trackEvent('pageview')
     }

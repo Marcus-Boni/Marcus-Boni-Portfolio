@@ -38,22 +38,57 @@ Para visitas antigas já gravadas antes da proteção, `settings/analytics` guar
 os `visitorId` anônimos dos seus dispositivos (sem PII) e o painel filtra esses
 eventos por padrão (**Ocultar meus acessos**).
 
-### Atribuição de origem por sessão (Canais, Fontes e UTM)
+### Atribuição de origem por sessão (Canais, Fontes, UTM e Links curtos)
 
 A origem é persistida na `sessionStorage` no início da sessão
 (`mb-session-attribution`) e agregada **uma vez por sessão** — nunca duplicada
 por visualização nem poluída por navegação `Internal`:
 
-- **Parâmetros UTM / `ref`**: `utm_source`, `utm_medium`, `utm_campaign` e
-  `ref` têm prioridade sobre `document.referrer` (essencial para apps como
-  WhatsApp, LinkedIn mobile, Instagram e PDFs de currículo que removem o
-  referrer). Um gerador rápido de links UTM vive em **Audiência → Origens & UTM**.
+- **Links curtos próprios no domínio (`/r/:slug`)**: persistidos em Firestore na
+  coleção `short_links/{slug}` e resolvidos pela Edge Function
+  `netlify/edge-functions/shortlink.ts` (`302 Found` com `Cache-Control: no-store`
+  e `X-Robots-Tag: noindex, nofollow`). Apenas slugs `[a-z0-9-]` (2–32 chars) e
+  uma allowlist estrita de rotas internas do portfólio (`/`, `/blog`,
+  `/blog/:slug`, `/en/blog`, `/en/blog/:slug`, `/ask`, `/en/ask`, `/about`,
+  `/contact`, `/kit/front-end`, `/en/kit/front-end`) são aceitos — qualquer slug
+  inválido, ausente ou erro transitório cai com segurança em `/` (sem open
+  redirect). Os links `/r/*` ficam fora da indexação (`robots.txt`, `_headers`)
+  e da negociação de agentes (`agents.ts`). A criação, presets (`linkedin`,
+  `cv`, `github`, `ig`, `wpp`, `email`), cópia em 1 clique, teste e exclusão
+  vivem em **Audiência → Origens & UTM**.
+- **Parâmetros UTM / `ref` + limpeza automática da URL**: `utm_source`,
+  `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` e `ref` têm prioridade
+  sobre `document.referrer` (essencial para apps como WhatsApp, LinkedIn mobile,
+  Instagram e PDFs de currículo que removem o referrer). Assim que esses
+  parâmetros são capturados em `mb-session-attribution`, `src/lib/analytics.ts`
+  remove apenas eles da barra de endereço via `window.history.replaceState` —
+  preservando `pathname`, `hash`, `history.state` e demais query params (como
+  `?demo=1` ou `?track_dev=1`). Quem chega por `/r/linkedin` ou `/r/cv` vê a URL
+  limpa e não contamina a atribuição ao compartilhar o endereço.
 - **Normalização**: subdomínios e apps (`lnkd.in`, `com.linkedin.android`,
   `l.instagram.com`, `t.co`, `google.com.br`, `chatgpt.com`, `perplexity.ai`)
   são unificados em **Fontes** legíveis e agrupados em **Canais** (*Busca
   orgânica*, *Redes sociais*, *IA & Assistentes*, *Comunidade & Código*,
   *Campanha / Link marcado*, *Referência externa* e *Acesso direto*). Eventos
   históricos são normalizados retroativamente na leitura.
+
+### Geolocalização aproximada pela borda da Netlify (`GET /agent/v1/geo`)
+
+Para diferenciar estado e cidade sem API externa, sem GPS e **sem armazenar
+endereço IP**, o escritor lazy `src/lib/analytics-write.ts` consulta
+`GET /agent/v1/geo` (`netlify/edge-functions/agent-geo.ts`) **no máximo uma vez
+por sessão** — depois de passar por todas as guardas de bot/owner/local e fora
+do bundle estático inicial da home (mantendo exatamente os 4 chunks estáticos):
+
+- A borda lê somente `country`, `countryCode`, `region`, `regionCode` e `city`
+  de `context.geo` (nunca retorna IP, CEP ou coordenadas) com
+  `Cache-Control: private, no-store` e `X-Robots-Tag: noindex, nofollow`.
+- O resultado é cacheado em `sessionStorage` (`mb-session-geo`) com timeout de
+  500 ms. Em caso de indisponibilidade ou ambiente local, a coleta mantém o
+  fallback automático de país estimado pelo fuso horário (`countryFromTimezone`).
+- No painel (**Audiência → Público & Ritmo** e **Sessões & Log**), os cortes
+  por **Países**, **Estados / Regiões** e **Cidades** são contabilizados uma vez
+  por sessão e incluídos no CSV exportado.
 
 | Evento | Quando dispara |
 | --- | --- |

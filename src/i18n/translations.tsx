@@ -344,6 +344,82 @@ export interface Translation {
   }
   marquee: string[]
   cursor: { view: string; drag: string; play: string }
+  shortLinks: {
+    heading: string
+    hint: string
+    presetsLabel: string
+    presets: {
+      linkedin: string
+      cv: string
+      github: string
+      ig: string
+      wpp: string
+      email: string
+    }
+    fields: {
+      slug: string
+      slugHint: string
+      slugUpdateHint: string
+      slugError: string
+      target: string
+      targetStaticGroup: string
+      targetPostsGroup: string
+      targetError: string
+      utmSource: string
+      utmSourceHint: string
+      utmSourceError: string
+      utmMedium: string
+      utmMediumHint: string
+      utmMediumError: string
+      utmCampaign: string
+      utmCampaignHint: string
+      utmCampaignError: string
+    }
+    targets: {
+      home: string
+      blogPt: string
+      blogEn: string
+      askPt: string
+      askEn: string
+      about: string
+      contact: string
+      kitPt: string
+      kitEn: string
+    }
+    preview: {
+      shortLabel: string
+      longLabel: string
+      createAction: string
+      updateAction: string
+      copyShort: string
+      copyLong: string
+      testLink: string
+      demoBanner: string
+    }
+    list: {
+      heading: string
+      count: (count: number) => string
+      loading: string
+      emptyTitle: string
+      emptyBody: string
+      destinationCol: string
+      utmCol: string
+      actionsCol: string
+      copyAction: string
+      testAction: string
+      editAction: string
+      deleteAction: string
+      deleteTitle: (slug: string) => string
+      deleteDescription: (slug: string) => string
+      deleteConfirm: string
+      savedCreated: (slug: string) => string
+      savedUpdated: (slug: string) => string
+      saveError: string
+      deletedSuccess: (slug: string) => string
+      deleteError: string
+      loadError: string
+    }
+  }
 }
 
 export const translations: Record<Locale, Translation> = {
@@ -737,6 +813,83 @@ export const translations: Record<Locale, Translation> = {
     },
     marquee: ['Construir', 'Aprender', 'Iterar', 'Repetir'],
     cursor: { view: 'VER', drag: 'ARRASTE', play: 'ASSISTIR' },
+    shortLinks: {
+      heading: 'Links curtos (/r/:slug) & UTM',
+      hint: 'Crie links próprios no domínio para currículo, LinkedIn, bio e WhatsApp. O redirecionamento aplica os UTMs na borda e o navegador limpa os parâmetros da barra de endereço automaticamente.',
+      presetsLabel: 'Atalhos de portfólio',
+      presets: {
+        linkedin: 'LinkedIn (/r/linkedin)',
+        cv: 'Currículo PDF (/r/cv)',
+        github: 'GitHub README (/r/github)',
+        ig: 'Instagram Bio (/r/ig)',
+        wpp: 'WhatsApp (/r/wpp)',
+        email: 'Assinatura E-mail (/r/email)',
+      },
+      fields: {
+        slug: 'Slug curto',
+        slugHint: '2–32 caracteres: letras minúsculas, números e hífen.',
+        slugUpdateHint: 'Slug já existe — salvar atualiza o destino e os UTMs.',
+        slugError: 'Use de 2 a 32 caracteres com letras minúsculas, números ou hífen.',
+        target: 'Página de destino',
+        targetStaticGroup: 'Páginas do portfólio',
+        targetPostsGroup: 'Artigos do Diário',
+        targetError: 'Escolha uma rota interna permitida do portfólio.',
+        utmSource: 'utm_source',
+        utmSourceHint: 'Ex.: linkedin, cv, github, whatsapp',
+        utmSourceError: 'Informe a origem (utm_source).',
+        utmMedium: 'utm_medium',
+        utmMediumHint: 'Ex.: profile, pdf, readme, bio, share',
+        utmMediumError: 'Informe o meio (utm_medium).',
+        utmCampaign: 'utm_campaign',
+        utmCampaignHint: 'Opcional (ex.: portfolio, curriculo, vaga-rust)',
+        utmCampaignError: 'Máximo de 80 caracteres.',
+      },
+      targets: {
+        home: '/ (Página inicial)',
+        blogPt: '/blog (Diário PT)',
+        blogEn: '/en/blog (Journal EN)',
+        askPt: '/ask (Dossiê IA PT)',
+        askEn: '/en/ask (AI Dossier EN)',
+        about: '/about (Sobre)',
+        contact: '/contact (Contato)',
+        kitPt: '/kit/front-end (Kit PT)',
+        kitEn: '/en/kit/front-end (Kit EN)',
+      },
+      preview: {
+        shortLabel: 'Link curto no domínio',
+        longLabel: 'Link UTM longo (opção secundária)',
+        createAction: 'Criar link curto',
+        updateAction: 'Atualizar link curto',
+        copyShort: 'Copiar curto',
+        copyLong: 'Copiar UTM longo',
+        testLink: 'Testar ↗',
+        demoBanner: 'Modo demonstração — sem Firebase configurado, os links criados aqui ficam apenas nesta aba.',
+      },
+      list: {
+        heading: 'Links curtos ativos',
+        count: (count) => (count === 1 ? '1 link ativo' : `${count} links ativos`),
+        loading: 'Carregando links curtos…',
+        emptyTitle: 'Nenhum link curto salvo ainda',
+        emptyBody: 'Escolha um atalho acima (como /r/linkedin ou /r/cv) e salve para ativar o redirecionamento imediato na borda.',
+        destinationCol: 'Destino',
+        utmCol: 'Atribuição UTM',
+        actionsCol: 'Ações',
+        copyAction: 'Copiar',
+        testAction: 'Testar ↗',
+        editAction: 'Editar',
+        deleteAction: 'Excluir',
+        deleteTitle: (slug) => `Excluir /r/${slug}?`,
+        deleteDescription: (slug) =>
+          `O endereço /r/${slug} deixará de aplicar os UTMs e passará a redirecionar para a página inicial (/).`,
+        deleteConfirm: 'Excluir link',
+        savedCreated: (slug) => `Link /r/${slug} criado e pronto para uso.`,
+        savedUpdated: (slug) => `Link /r/${slug} atualizado.`,
+        saveError: 'Não foi possível salvar o link curto no Firestore.',
+        deletedSuccess: (slug) => `Link /r/${slug} excluído.`,
+        deleteError: 'Não foi possível excluir o link curto.',
+        loadError: 'Não foi possível carregar os links curtos do Firestore.',
+      },
+    },
   },
 
   en: {
@@ -1128,5 +1281,82 @@ export const translations: Record<Locale, Translation> = {
     },
     marquee: ['Build', 'Learn', 'Iterate', 'Repeat'],
     cursor: { view: 'VIEW', drag: 'DRAG', play: 'WATCH' },
+    shortLinks: {
+      heading: 'Short links (/r/:slug) & UTM',
+      hint: 'Create first-party domain short links for your résumé, LinkedIn, bio and WhatsApp. The edge redirect applies UTM tags and the browser strips them from the address bar automatically.',
+      presetsLabel: 'Portfolio presets',
+      presets: {
+        linkedin: 'LinkedIn (/r/linkedin)',
+        cv: 'PDF Résumé (/r/cv)',
+        github: 'GitHub README (/r/github)',
+        ig: 'Instagram Bio (/r/ig)',
+        wpp: 'WhatsApp (/r/wpp)',
+        email: 'Email Signature (/r/email)',
+      },
+      fields: {
+        slug: 'Short slug',
+        slugHint: '2–32 chars: lowercase letters, digits and hyphens.',
+        slugUpdateHint: 'Slug already exists — saving updates its target and UTM parameters.',
+        slugError: 'Use 2 to 32 lowercase letters, digits or hyphens.',
+        target: 'Target route',
+        targetStaticGroup: 'Portfolio routes',
+        targetPostsGroup: 'Journal entries',
+        targetError: 'Choose an allowlisted internal portfolio route.',
+        utmSource: 'utm_source',
+        utmSourceHint: 'e.g. linkedin, cv, github, whatsapp',
+        utmSourceError: 'Enter a source (utm_source).',
+        utmMedium: 'utm_medium',
+        utmMediumHint: 'e.g. profile, pdf, readme, bio, share',
+        utmMediumError: 'Enter a medium (utm_medium).',
+        utmCampaign: 'utm_campaign',
+        utmCampaignHint: 'Optional (e.g. portfolio, curriculo, role-rust)',
+        utmCampaignError: 'Up to 80 characters.',
+      },
+      targets: {
+        home: '/ (Home)',
+        blogPt: '/blog (Journal PT)',
+        blogEn: '/en/blog (Journal EN)',
+        askPt: '/ask (AI Dossier PT)',
+        askEn: '/en/ask (AI Dossier EN)',
+        about: '/about (About)',
+        contact: '/contact (Contact)',
+        kitPt: '/kit/front-end (Kit PT)',
+        kitEn: '/en/kit/front-end (Kit EN)',
+      },
+      preview: {
+        shortLabel: 'First-party short link',
+        longLabel: 'Long UTM link (secondary option)',
+        createAction: 'Create short link',
+        updateAction: 'Update short link',
+        copyShort: 'Copy short',
+        copyLong: 'Copy long UTM',
+        testLink: 'Test ↗',
+        demoBanner: 'Demo mode — Firebase is not configured, so created links stay in this tab only.',
+      },
+      list: {
+        heading: 'Active short links',
+        count: (count) => (count === 1 ? '1 active link' : `${count} active links`),
+        loading: 'Loading short links…',
+        emptyTitle: 'No short links saved yet',
+        emptyBody: 'Pick a preset above (such as /r/linkedin or /r/cv) and save to activate instant edge redirects.',
+        destinationCol: 'Target',
+        utmCol: 'UTM attribution',
+        actionsCol: 'Actions',
+        copyAction: 'Copy',
+        testAction: 'Test ↗',
+        editAction: 'Edit',
+        deleteAction: 'Delete',
+        deleteTitle: (slug) => `Delete /r/${slug}?`,
+        deleteDescription: (slug) =>
+          `/r/${slug} will stop applying UTM parameters and fall back to redirecting to the home page (/).`,
+        deleteConfirm: 'Delete link',
+        savedCreated: (slug) => `Short link /r/${slug} created and live.`,
+        savedUpdated: (slug) => `Short link /r/${slug} updated.`,
+        saveError: 'Could not save the short link to Firestore.',
+        deletedSuccess: (slug) => `Short link /r/${slug} deleted.`,
+        deleteError: 'Could not delete the short link.',
+        loadError: 'Could not load short links from Firestore.',
+      },
+    },
   },
 }

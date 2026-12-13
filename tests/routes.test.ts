@@ -63,6 +63,8 @@ describe('matchRoute', () => {
     // Nothing below is a page this site has.
     ['/api', null],
     ['/api/v1/posts', null],
+    ['/r', null],
+    ['/r/linkedin', null],
     ['/docs', null],
     ['/.well-known/ai-plugin.json', null],
     ['/index.php', null],
@@ -150,6 +152,13 @@ describe('public/_redirects', () => {
     const rule = redirectRules().find((candidate) => candidate.from === '/marcus-boni-cv.pdf')
     expect(rule?.to).toBe('/marcus-boni-cv-pt.pdf')
     expect(rule?.status).toBe('301!')
+  })
+
+  it('keeps /r/* out of SPA rewrites so the shortlink edge function owns it', () => {
+    const shortlinkRewrites = redirectRules().filter(
+      (rule) => rule.from === '/r' || rule.from.startsWith('/r/'),
+    )
+    expect(shortlinkRewrites).toEqual([])
   })
 })
 

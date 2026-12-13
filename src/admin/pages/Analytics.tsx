@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { usePosts } from '@/admin/PostsContext'
+import { ShortLinksCard } from '@/admin/components/ShortLinksCard'
 import { ChartCard, MetricTile, RangeFilter } from '@/admin/components/analytics-ui'
 import { BarList, HeatMap, TimeSeries } from '@/admin/components/charts'
 import { useToast } from '@/admin/components/toast'
@@ -9,22 +11,19 @@ import {
   Badge,
   Banner,
   Card,
-  CopyButton,
   EmptyState,
-  Field,
   PageHeader,
   SectionHeader,
   Segmented,
-  Select,
   Spinner,
   StatusDot,
-  TextInput,
   focusRing,
 } from '@/admin/components/ui'
 import { useAnalytics, useStoredState } from '@/admin/hooks'
 import {
   RANGES,
   SITE_TZ,
+  formatLocationLabel,
   type NamedCount,
   type SessionSummary,
 } from '@/admin/services/analytics'
@@ -96,24 +95,6 @@ const PROVIDER_LABEL: Record<string, string> = {
   local: 'Local determinístico',
   'edge-llm': 'Edge LLM',
 }
-
-const UTM_PRESETS = [
-  { label: 'LinkedIn (perfil)', source: 'linkedin', medium: 'profile', campaign: 'portfolio' },
-  { label: 'LinkedIn (post)', source: 'linkedin', medium: 'social', campaign: 'post' },
-  { label: 'Currículo PDF', source: 'cv', medium: 'pdf', campaign: 'curriculo' },
-  { label: 'GitHub README', source: 'github', medium: 'readme', campaign: 'profile' },
-  { label: 'WhatsApp', source: 'whatsapp', medium: 'dm', campaign: 'compartilhamento' },
-  { label: 'Instagram Bio', source: 'instagram', medium: 'bio', campaign: 'perfil' },
-  { label: 'Assinatura E-mail', source: 'email', medium: 'email', campaign: 'assinatura' },
-] as const
-
-const DESTINATION_OPTIONS = [
-  { value: '/', label: '/ (Página inicial)' },
-  { value: '/blog', label: '/blog (Diário PT)' },
-  { value: '/en/blog', label: '/en/blog (Journal EN)' },
-  { value: '/ask', label: '/ask (Dossiê IA)' },
-  { value: '/kit/front-end', label: '/kit/front-end (Kit)' },
-] as const
 
 function timeAgo(date: Date | null): string {
   if (!date) return '—'
@@ -189,6 +170,7 @@ export function Analytics() {
     unexcludeVisitor,
     exportCsv,
   } = useAnalytics('30d')
+  const { posts } = usePosts()
   const toast = useToast()
 
   const [tab, setTab] = useStoredState<AnalyticsTab>('mb-admin-analytics-tab', 'overview')
@@ -359,7 +341,7 @@ export function Analytics() {
                 : 'Os dados aparecem aqui assim que visitantes externos acessarem o portfólio ou o blog.'
             }
           />
-          <UtmBuilderCard />
+          <ShortLinksCard posts={posts} />
         </div>
       ) : (
         <div className="flex flex-col gap-6">
@@ -551,7 +533,7 @@ export function Analytics() {
                 </ChartCard>
               </div>
 
-              <UtmBuilderCard />
+              <ShortLinksCard posts={posts} />
             </div>
           )}
 
@@ -766,8 +748,8 @@ export function Analytics() {
 
               <div className="grid gap-6 lg:grid-cols-2">
                 <ChartCard
-                  title="Países (estimado por fuso)"
-                  hint="Estimado pelo fuso horário do navegador — sem geolocalização por IP."
+                  title="Países"
+                  hint="País aproximado pela borda da Netlify (sem salvar IP), com fallback pelo fuso horário."
                   table={toTable(summary.byCountry, 'País', 'Sessões')}
                 >
                   <BarList data={summary.byCountry} />
@@ -790,6 +772,30 @@ export function Analytics() {
                       unit="duration"
                     />
                   </div>
+                </ChartCard>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                <ChartCard
+                  title="Estados / Regiões (borda Netlify)"
+                  hint="Derivado de context.geo uma vez por sessão, sem armazenar endereço IP."
+                  table={toTable(summary.byRegion, 'Estado / Região', 'Sessões')}
+                >
+                  <BarList
+                    data={summary.byRegion}
+                    emptyLabel="Aparece conforme novas sessões chegam via Netlify Edge."
+                  />
+                </ChartCard>
+
+                <ChartCard
+                  title="Cidades (borda Netlify)"
+                  hint="Localização aproximada por sessão — eventos anteriores mantêm apenas o país."
+                  table={toTable(summary.byCity, 'Cidade', 'Sessões')}
+                >
+                  <BarList
+                    data={summary.byCity}
+                    emptyLabel="Aparece conforme novas sessões chegam via Netlify Edge."
+                  />
                 </ChartCard>
               </div>
 
@@ -877,7 +883,7 @@ export function Analytics() {
                           <th className="py-2 pr-4 font-normal">Evento</th>
                           <th className="py-2 pr-4 font-normal">Onde</th>
                           <th className="py-2 pr-4 font-normal">Origem</th>
-                          <th className="py-2 pr-4 font-normal">País</th>
+                          <th className="py-2 pr-4 font-normal">Localização</th>
                           <th className="py-2 font-normal">Dispositivo</th>
                         </tr>
                       </thead>
@@ -909,7 +915,14 @@ export function Analytics() {
                                 </span>
                               )}
                             </td>
-                            <td className="py-2.5 pr-4 text-xs">{event.country}</td>
+                            <td className="py-2.5 pr-4 text-xs">
+                              {formatLocationLabel({
+                                city: event.city,
+                                region: event.region,
+                                regionCode: event.regionCode,
+                                country: event.country,
+                              })}
+                            </td>
                             <td className="py-2.5 text-xs capitalize">
                               {event.device} · {event.browser}
                             </td>
@@ -1002,7 +1015,9 @@ function SessionTable({
                 <span className="block capitalize">
                   {session.device} · {session.browser}
                 </span>
-                <span className="font-mono text-[10px] text-smoke">{session.country}</span>
+                <span className="font-mono text-[10px] text-smoke">
+                  {session.locationLabel}
+                </span>
               </td>
               <td className="py-3 text-right align-top">
                 {session.visitorId && (
@@ -1031,83 +1046,5 @@ function SessionTable({
         </tbody>
       </table>
     </div>
-  )
-}
-
-/* ─── UTM Link Builder ──────────────────────────────────────────────────── */
-
-function UtmBuilderCard() {
-  const [path, setPath] = useState('/')
-  const [source, setSource] = useState('linkedin')
-  const [medium, setMedium] = useState('profile')
-  const [campaign, setCampaign] = useState('portfolio')
-
-  const generatedUrl = useMemo(() => {
-    const cleanPath = path.startsWith('/') ? path : `/${path}`
-    const url = new URL(cleanPath, 'https://marcusboni.com.br')
-    if (source.trim()) url.searchParams.set('utm_source', source.trim().toLowerCase())
-    if (medium.trim()) url.searchParams.set('utm_medium', medium.trim().toLowerCase())
-    if (campaign.trim()) url.searchParams.set('utm_campaign', campaign.trim().toLowerCase())
-    return url.toString()
-  }, [path, source, medium, campaign])
-
-  return (
-    <Card>
-      <SectionHeader
-        label="Gerador de link rastreado (UTM)"
-        hint="Apps como WhatsApp, LinkedIn mobile, Instagram e PDFs removem o referrer do navegador. Use estes links na bio, currículo e posts para saber exatamente de onde cada visita veio."
-      />
-
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        {UTM_PRESETS.map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            onClick={() => {
-              setSource(preset.source)
-              setMedium(preset.medium)
-              setCampaign(preset.campaign)
-            }}
-            className={cn(
-              'border px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors',
-              focusRing,
-              source === preset.source && medium === preset.medium
-                ? 'border-ember bg-ember/10 text-ember'
-                : 'border-line text-smoke hover:border-bone/40 hover:text-bone-dim',
-            )}
-          >
-            {preset.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label="Página de destino">
-          <Select value={path} onChange={(e) => setPath(e.target.value)}>
-            {DESTINATION_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="utm_source" hint="Ex.: linkedin, cv, whatsapp">
-          <TextInput value={source} onChange={(e) => setSource(e.target.value)} />
-        </Field>
-        <Field label="utm_medium" hint="Ex.: profile, pdf, social, dm">
-          <TextInput value={medium} onChange={(e) => setMedium(e.target.value)} />
-        </Field>
-        <Field label="utm_campaign" hint="Opcional (ex.: vaga-rust)">
-          <TextInput value={campaign} onChange={(e) => setCampaign(e.target.value)} />
-        </Field>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-line bg-ink px-4 py-3">
-        <code className="min-w-0 flex-1 font-mono text-xs break-all text-bone">
-          {generatedUrl}
-        </code>
-        <CopyButton value={generatedUrl} label="Copiar link" />
-      </div>
-    </Card>
   )
 }

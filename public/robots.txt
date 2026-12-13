@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /agent/
+Disallow: /r/
 
 Sitemap: https://marcusboni.com.br/sitemap.xml
