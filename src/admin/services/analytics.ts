@@ -78,6 +78,10 @@ export interface AnalyticsEvent {
   utmMedium?: string
   utmCampaign?: string
   country: string
+  countryCode?: string
+  region?: string
+  regionCode?: string
+  city?: string
   language: string
   /** Post view language (`pt` | `en`). */
   lang?: string
@@ -153,6 +157,10 @@ export interface SessionSummary {
   browser: string
   os: string
   country: string
+  region?: string
+  regionCode?: string
+  city?: string
+  locationLabel: string
   isNewVisitor: boolean
   isOwner: boolean
 }
@@ -217,6 +225,8 @@ export interface AnalyticsSummary {
   byBrowser: NamedCount[]
   byOs: NamedCount[]
   byCountry: NamedCount[]
+  byRegion: NamedCount[]
+  byCity: NamedCount[]
   bySection: NamedCount[]
   topOutbound: NamedCount[]
   /** `[weekday 0–6][hour 0–23]` in `SITE_TZ`. */
@@ -355,6 +365,10 @@ interface SessionAccumulator {
   browser: string
   os: string
   country: string
+  countryCode?: string
+  region?: string
+  regionCode?: string
+  city?: string
   isNewVisitor: boolean
 }
 
@@ -385,6 +399,8 @@ interface WindowStats {
   browser: Map<string, number>
   os: Map<string, number>
   country: Map<string, number>
+  region: Map<string, number>
+  city: Map<string, number>
   section: Map<string, number>
   path: Map<string, number>
   outbound: Map<string, number>
@@ -422,6 +438,8 @@ function emptyWindow(): WindowStats {
     browser: new Map(),
     os: new Map(),
     country: new Map(),
+    region: new Map(),
+    city: new Map(),
     section: new Map(),
     path: new Map(),
     outbound: new Map(),
@@ -430,6 +448,40 @@ function emptyWindow(): WindowStats {
     agentProvider: new Map(),
     agentSurface: new Map(),
   }
+}
+
+function formatRegionBucket(region: string | undefined, countryCode?: string): string | undefined {
+  if (!region) return undefined
+  return countryCode ? `${region}, ${countryCode}` : region
+}
+
+function formatCityBucket(
+  city: string | undefined,
+  regionCode?: string,
+  countryCode?: string,
+): string | undefined {
+  if (!city) return undefined
+  if (regionCode) return `${city}, ${regionCode}`
+  if (countryCode) return `${city}, ${countryCode}`
+  return city
+}
+
+export function formatLocationLabel(input: {
+  city?: string
+  region?: string
+  regionCode?: string
+  country?: string
+}): string {
+  if (input.city && input.regionCode) return `${input.city}, ${input.regionCode}`
+  if (input.city && input.country && input.country !== 'Unknown') {
+    return `${input.city}, ${input.country}`
+  }
+  if (input.city) return input.city
+  if (input.region && input.country && input.country !== 'Unknown') {
+    return `${input.region}, ${input.country}`
+  }
+  if (input.region) return input.region
+  return input.country || 'Unknown'
 }
 
 function campaignLabel(event: AnalyticsEvent): string | undefined {
@@ -499,6 +551,10 @@ function collect(events: AnalyticsEvent[]): WindowStats {
           browser: event.browser || 'Other',
           os: event.os || 'Other',
           country: event.country || 'Unknown',
+          countryCode: event.countryCode,
+          region: event.region,
+          regionCode: event.regionCode,
+          city: event.city,
           isNewVisitor: event.isNewVisitor,
         }
         stats.sessions.set(sid, session)
@@ -514,6 +570,14 @@ function collect(events: AnalyticsEvent[]): WindowStats {
         if (!session.campaign) {
           const camp = campaignLabel(event)
           if (camp) session.campaign = camp
+        }
+        // Enrich coarse location if a later event in the same session carried edge geo.
+        if (!session.city && event.city) session.city = event.city
+        if (!session.region && event.region) session.region = event.region
+        if (!session.regionCode && event.regionCode) session.regionCode = event.regionCode
+        if (!session.countryCode && event.countryCode) {
+          session.countryCode = event.countryCode
+          if (event.country && event.country !== 'Unknown') session.country = event.country
         }
       }
 
@@ -609,6 +673,8 @@ function collect(events: AnalyticsEvent[]): WindowStats {
     bump(stats.browser, session.browser)
     bump(stats.os, session.os)
     bump(stats.country, session.country)
+    bump(stats.region, formatRegionBucket(session.region, session.countryCode))
+    bump(stats.city, formatCityBucket(session.city, session.regionCode, session.countryCode))
   }
 
   return stats
@@ -797,6 +863,15 @@ export function summarize(
         browser: session.browser,
         os: session.os,
         country: session.country,
+        region: session.region,
+        regionCode: session.regionCode,
+        city: session.city,
+        locationLabel: formatLocationLabel({
+          city: session.city,
+          region: session.region,
+          regionCode: session.regionCode,
+          country: session.country,
+        }),
         isNewVisitor: session.isNewVisitor,
         isOwner: Boolean(session.visitorId && excludedVisitorIds.has(session.visitorId)),
       }
@@ -854,6 +929,8 @@ export function summarize(
     byBrowser: rank(cur.browser, prev.browser, 6),
     byOs: rank(cur.os, prev.os, 6),
     byCountry: rank(cur.country, prev.country, 8),
+    byRegion: rank(cur.region, prev.region, 8),
+    byCity: rank(cur.city, prev.city, 8),
     bySection: rank(cur.section, prev.section, 8),
     topOutbound: rank(cur.outbound, prev.outbound, 6),
     byWeekdayHour,
@@ -902,6 +979,10 @@ interface EventDoc {
   utmMedium?: string
   utmCampaign?: string
   country?: string
+  countryCode?: string
+  region?: string
+  regionCode?: string
+  city?: string
   language?: string
   lang?: string
   section?: string
@@ -970,6 +1051,10 @@ function decode(id: string, data: EventDoc): AnalyticsEvent {
     utmMedium: data.utmMedium ?? resolved.utmMedium,
     utmCampaign: data.utmCampaign ?? resolved.utmCampaign,
     country: data.country ?? 'Unknown',
+    countryCode: data.countryCode,
+    region: data.region,
+    regionCode: data.regionCode,
+    city: data.city,
     language: data.language ?? 'unknown',
     lang: data.lang,
     section: data.section,
@@ -1065,6 +1150,9 @@ export function eventsToCsv(events: AnalyticsEvent[]): string {
     'browser',
     'os',
     'country',
+    'countryCode',
+    'region',
+    'city',
     'language',
   ]
   const header = columns.join(',')

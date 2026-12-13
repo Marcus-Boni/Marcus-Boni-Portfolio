@@ -9,7 +9,7 @@ import { LanguageToggle } from '@/components/ui/LanguageToggle'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { useLanguage } from '@/i18n/LanguageContext'
 import type { Locale } from '@/i18n/translations'
-import { trackEvent } from '@/lib/analytics'
+import { captureAttributionAndCleanUrl, trackEvent } from '@/lib/analytics'
 import { transitionLocale } from '@/lib/locale-transition'
 import { cn } from '@/lib/utils'
 
@@ -36,6 +36,7 @@ export default function AgentPage({ routeLang = 'pt' }: { routeLang?: Locale }) 
   useReleaseServerDocument(true)
 
   useEffect(() => {
+    captureAttributionAndCleanUrl()
     window.scrollTo({ top: 0, behavior: 'instant' })
     trackEvent('pageview')
     trackEvent('agent_open', { surface: 'page' })

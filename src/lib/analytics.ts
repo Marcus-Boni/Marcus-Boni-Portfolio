@@ -4,6 +4,7 @@ import {
   isLocalOrPreviewHost,
   normalizeAnalyticsPath,
   resolveAttribution,
+  stripAttributionParams,
   type Attribution,
   type TrafficChannel,
 } from '@/lib/analytics-attribution'
@@ -186,7 +187,7 @@ function applyUrlFlags(): void {
     if (dirty && typeof history !== 'undefined' && history.replaceState) {
       const qs = params.toString()
       const next = `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`
-      history.replaceState(null, '', next)
+      history.replaceState(history.state, '', next)
     }
   } catch {
     /* ignore malformed query strings */
@@ -279,6 +280,27 @@ function readSessionAttribution(): Attribution | null {
   return null
 }
 
+/**
+ * Removes `utm_*` and `ref` from the browser address bar after attribution has
+ * been captured, preserving `pathname`, `hash`, `history.state`, and every
+ * other query parameter (e.g. `?demo=1` or `?track_dev=1`).
+ */
+function stripAttributionFromCurrentUrl(): boolean {
+  if (typeof window === 'undefined' || !location.search) return false
+  if (typeof history === 'undefined' || typeof history.replaceState !== 'function') {
+    return false
+  }
+  try {
+    const { nextSearch, changed } = stripAttributionParams(location.search)
+    if (!changed) return false
+    const nextUrl = `${location.pathname}${nextSearch}${location.hash}`
+    history.replaceState(history.state, '', nextUrl)
+    return true
+  } catch {
+    return false
+  }
+}
+
 function syncSessionAttribution(): Attribution {
   const currentPath = normalizeAnalyticsPath(location.pathname)
   const fresh = resolveAttribution({
@@ -293,20 +315,57 @@ function syncSessionAttribution(): Attribution {
   //  • no attribution has been recorded in this session yet, OR
   //  • a fresh UTM campaign / explicit external referrer arrived mid-session
   //    (e.g. clicking a shared LinkedIn link in an existing tab).
+  const hasFreshUtmParams = Boolean(
+    fresh.utmSource ||
+      fresh.utmMedium ||
+      fresh.utmCampaign ||
+      fresh.utmTerm ||
+      fresh.utmContent ||
+      fresh.ref,
+  )
   const hasFreshExternalSignal =
     Boolean(fresh.utmSource) ||
     (!isInternalOrEmptyHost(fresh.referrerHost, location.host) && fresh.channel !== 'direct')
 
+  let resolved: Attribution
   if (!existing || hasFreshExternalSignal) {
-    const next: Attribution = {
+    resolved = {
       ...fresh,
       landingPath: existing?.landingPath && !hasFreshExternalSignal ? existing.landingPath : currentPath,
     }
-    safeStorageSet(sessionStorage, ATTRIBUTION_KEY, JSON.stringify(next))
-    return next
+    safeStorageSet(sessionStorage, ATTRIBUTION_KEY, JSON.stringify(resolved))
+  } else if (hasFreshUtmParams) {
+    resolved = {
+      ...existing,
+      ...(fresh.utmMedium ? { utmMedium: fresh.utmMedium } : {}),
+      ...(fresh.utmCampaign ? { utmCampaign: fresh.utmCampaign } : {}),
+      ...(fresh.utmTerm ? { utmTerm: fresh.utmTerm } : {}),
+      ...(fresh.utmContent ? { utmContent: fresh.utmContent } : {}),
+      ...(fresh.ref ? { ref: fresh.ref } : {}),
+    }
+    safeStorageSet(sessionStorage, ATTRIBUTION_KEY, JSON.stringify(resolved))
+  } else {
+    resolved = existing
   }
 
-  return existing
+  // Clean the address bar only after persisting `mb-session-attribution`, so a
+  // visitor arriving via `/r/linkedin` sees a clean URL and sharing it never
+  // contaminates future attribution.
+  stripAttributionFromCurrentUrl()
+
+  return resolved
+}
+
+/**
+ * Captures UTM / `ref` / referrer attribution into `mb-session-attribution` and
+ * cleans `utm_*` and `ref` from the address bar immediately on route entry
+ * (without loading Firebase). Safe to call even when tracking is deferred or
+ * paused for the site owner.
+ */
+export function captureAttributionAndCleanUrl(): Attribution | null {
+  if (typeof window === 'undefined') return null
+  if (location.pathname.startsWith('/admin')) return null
+  return syncSessionAttribution()
 }
 
 /* ─── Context & event tracking ──────────────────────────────────────────── */

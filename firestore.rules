@@ -12,6 +12,10 @@ rules_version = '2';
 //  • `settings/site` — site-wide toggles. Public read, admin write.
 //  • `posts` — the blog. Public read of `published` and `unlisted` posts;
 //    drafts are admin-only. Writes are always admin-only.
+//  • `short_links` — first-party short links (`/r/:slug`). Public single-doc
+//    `get` (so the Netlify Edge redirector resolves slugs without server
+//    credentials); `list`, create, update and delete are admin-only, with
+//    strict slug & internal-target validation on write.
 service cloud.firestore {
   match /databases/{database}/documents {
     // The admin is one specific account, named here rather than "anyone who
@@ -62,7 +66,7 @@ service cloud.firestore {
 
     function isValidAnalyticsEvent() {
       let data = request.resource.data;
-      return data.keys().size() <= 32
+      return data.keys().size() <= 40
         && data.keys().hasAll(['type', 'path', 'visitorId', 'sessionId', 'createdAt'])
         && data.type in [
           'pageview', 'section_view', 'outbound_click', 'cv_download',
@@ -73,7 +77,40 @@ service cloud.firestore {
         && data.path is string && data.path.size() >= 1 && data.path.size() <= 240
         && data.visitorId is string && data.visitorId.size() >= 4 && data.visitorId.size() <= 80
         && data.sessionId is string && data.sessionId.size() >= 4 && data.sessionId.size() <= 80
+        && (!('countryCode' in data) || (data.countryCode is string && data.countryCode.size() <= 8))
+        && (!('region' in data) || (data.region is string && data.region.size() <= 80))
+        && (!('regionCode' in data) || (data.regionCode is string && data.regionCode.size() <= 16))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 80))
         && data.createdAt == request.time;
+    }
+
+    function isAllowedShortLinkTarget(targetPath) {
+      return targetPath is string
+        && (
+          targetPath in [
+            '/', '/blog', '/en/blog', '/ask', '/en/ask',
+            '/about', '/contact', '/kit/front-end', '/en/kit/front-end'
+          ]
+          || targetPath.matches('^(/en)?/blog/[a-z0-9][a-z0-9-]{0,119}$')
+        );
+    }
+
+    function isValidShortLink(slug) {
+      let data = request.resource.data;
+      return slug.matches('^[a-z0-9-]{2,32}$')
+        && data.keys().hasOnly([
+          'slug', 'targetPath', 'utmSource', 'utmMedium', 'utmCampaign',
+          'label', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll(['slug', 'targetPath', 'utmSource', 'utmMedium'])
+        && data.slug == slug
+        && isAllowedShortLinkTarget(data.targetPath)
+        && data.utmSource is string && data.utmSource.size() >= 1 && data.utmSource.size() <= 80
+        && data.utmMedium is string && data.utmMedium.size() >= 1 && data.utmMedium.size() <= 80
+        && (!('utmCampaign' in data) || (data.utmCampaign is string && data.utmCampaign.size() <= 80))
+        && (!('label' in data) || (data.label is string && data.label.size() <= 80))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 40))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 40));
     }
 
     match /content/{docId} {
@@ -112,6 +149,16 @@ service cloud.firestore {
         allow read: if isReadable() || isAdmin();
         allow write: if isAdmin();
       }
+    }
+
+    match /short_links/{slug} {
+      // Single-doc `get` stays public so the Netlify Edge redirector resolves
+      // `/r/:slug` without a service account; denying `list` keeps campaign
+      // inventories private to the admin.
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidShortLink(slug);
+      allow delete: if isAdmin();
     }
   }
 }

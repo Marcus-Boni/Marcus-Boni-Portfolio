@@ -271,8 +271,11 @@ export const config: Config = {
     '/admin/*',
     // `api.ts` owns everything under /api, errors included.
     '/api/*',
-    // `/agent/v1/*` hosts JSON/SSE edge endpoints (`agent-publish`, `agent-chat`).
+    // `/agent/v1/*` hosts JSON/SSE edge endpoints (`agent-publish`, `agent-chat`, `agent-geo`).
     '/agent/*',
+    // `/r/*` hosts first-party short-link 302 redirects (`shortlink.ts`).
+    '/r',
+    '/r/*',
     '/*.js',
     '/*.mjs',
     '/*.css',

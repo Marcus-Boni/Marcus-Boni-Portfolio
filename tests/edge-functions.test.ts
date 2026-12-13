@@ -48,12 +48,14 @@ describe('netlify/edge-functions', () => {
   it('holds only real functions — no directories, no stray files', () => {
     expect(files).toEqual([
       'agent-chat.ts',
+      'agent-geo.ts',
       'agent-github.ts',
       'agent-publish.ts',
       'agents.ts',
       'api.ts',
       'blog-meta.ts',
       'feeds.ts',
+      'shortlink.ts',
     ])
     expect(entries.filter((entry) => entry.isDirectory())).toEqual([])
   })

@@ -5,7 +5,10 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 import { handleAgentChat } from './netlify/lib/agent-chat.ts'
+import { lookupShortLink } from './netlify/lib/firestore.ts'
+import { handleEdgeGeo } from './netlify/lib/geo.ts'
 import { handleGitHubActivity } from './netlify/lib/github-activity.ts'
+import { handleShortLink } from './netlify/lib/shortlink.ts'
 
 /**
  * Dev-only middleware that mounts the exact Netlify Edge Function handler
@@ -102,6 +105,48 @@ function agentChatDevPlugin(env: Record<string, string>): Plugin {
           webRes.headers.forEach((value, key) => res.setHeader(key, value))
           const text = await webRes.text()
           res.end(text)
+        } catch (err) {
+          next(err)
+        }
+      })
+
+      server.middlewares.use('/agent/v1/geo', async (req, res, next) => {
+        try {
+          const host = req.headers.host ?? 'localhost:5173'
+          const url = new URL(req.originalUrl ?? '/agent/v1/geo', `http://${host}`)
+          const headers = new Headers()
+          for (const [key, value] of Object.entries(req.headers)) {
+            if (typeof value === 'string') headers.set(key, value)
+            else if (Array.isArray(value)) headers.set(key, value.join(', '))
+          }
+          const webReq = new Request(url.toString(), { method: req.method ?? 'GET', headers })
+          const webRes = handleEdgeGeo(webReq, undefined)
+          res.statusCode = webRes.status
+          webRes.headers.forEach((value, key) => res.setHeader(key, value))
+          res.end(await webRes.text())
+        } catch (err) {
+          next(err)
+        }
+      })
+
+      server.middlewares.use('/r', async (req, res, next) => {
+        try {
+          const original = req.originalUrl ?? '/r'
+          const pathname = original.split('?')[0]
+          if (pathname !== '/r' && !pathname.startsWith('/r/')) {
+            next()
+            return
+          }
+          const host = req.headers.host ?? 'localhost:5173'
+          const url = new URL(original, `http://${host}`)
+          const webReq = new Request(url.toString(), { method: req.method ?? 'GET' })
+          const projectId = env.VITE_FIREBASE_PROJECT_ID ?? process.env.VITE_FIREBASE_PROJECT_ID
+          const webRes = await handleShortLink(webReq, {
+            lookup: (slug) => lookupShortLink(slug, { projectId }),
+          })
+          res.statusCode = webRes.status
+          webRes.headers.forEach((value, key) => res.setHeader(key, value))
+          res.end()
         } catch (err) {
           next(err)
         }

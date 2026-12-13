@@ -29,6 +29,19 @@ export const CHANNEL_LABEL: Record<TrafficChannel, string> = {
   direct: 'Acesso direto',
 }
 
+export const ATTRIBUTION_QUERY_PARAMS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
+  'ref',
+] as const
+
+const ATTRIBUTION_QUERY_PARAM_SET: ReadonlySet<string> = new Set(
+  ATTRIBUTION_QUERY_PARAMS,
+)
+
 export interface UtmParams {
   utmSource?: string
   utmMedium?: string
@@ -45,6 +58,9 @@ export interface Attribution {
   utmSource?: string
   utmMedium?: string
   utmCampaign?: string
+  utmTerm?: string
+  utmContent?: string
+  ref?: string
   landingPath?: string
 }
 
@@ -110,6 +126,36 @@ export function parseUtmParams(search: string): UtmParams {
     utmContent: clean('utm_content'),
     utmTerm: clean('utm_term'),
     ref: clean('ref'),
+  }
+}
+
+/**
+ * Strips only attribution parameters (`utm_*` and `ref`) from a query string,
+ * preserving every other parameter (such as `?demo=1`, `?track_dev=1`, or
+ * filter params) untouched.
+ */
+export function stripAttributionParams(search: string): {
+  nextSearch: string
+  changed: boolean
+} {
+  if (!search) return { nextSearch: '', changed: false }
+  const params = new URLSearchParams(search.startsWith('?') ? search : `?${search}`)
+  const keysToDelete: string[] = []
+  for (const key of params.keys()) {
+    if (ATTRIBUTION_QUERY_PARAM_SET.has(key.toLowerCase())) {
+      keysToDelete.push(key)
+    }
+  }
+  if (keysToDelete.length === 0) {
+    return { nextSearch: search.startsWith('?') ? search : `?${search}`, changed: false }
+  }
+  for (const key of keysToDelete) {
+    params.delete(key)
+  }
+  const serialized = params.toString()
+  return {
+    nextSearch: serialized ? `?${serialized}` : '',
+    changed: true,
   }
 }
 
@@ -475,13 +521,24 @@ export function resolveAttribution(input: {
   utmSource?: string
   utmMedium?: string
   utmCampaign?: string
+  utmTerm?: string
+  utmContent?: string
+  ref?: string
   currentHost?: string
   landingPath?: string
 }): Attribution {
   const parsed = input.search ? parseUtmParams(input.search) : {}
-  const utmSource = (input.utmSource ?? parsed.utmSource ?? parsed.ref)?.trim() || undefined
+  const ref = (input.ref ?? parsed.ref)?.trim() || undefined
+  const utmSource = (input.utmSource ?? parsed.utmSource ?? ref)?.trim() || undefined
   const utmMedium = (input.utmMedium ?? parsed.utmMedium)?.trim() || undefined
   const utmCampaign = (input.utmCampaign ?? parsed.utmCampaign)?.trim() || undefined
+  const utmTerm = (input.utmTerm ?? parsed.utmTerm)?.trim() || undefined
+  const utmContent = (input.utmContent ?? parsed.utmContent)?.trim() || undefined
+  const extraUtm = {
+    ...(utmTerm ? { utmTerm } : {}),
+    ...(utmContent ? { utmContent } : {}),
+    ...(ref ? { ref } : {}),
+  }
 
   // Extract host from full referrer URL (including android-app:// schemes)
   let rawHost = (input.referrerHost ?? '').trim()
@@ -509,6 +566,7 @@ export function resolveAttribution(input: {
       utmSource,
       ...(utmMedium ? { utmMedium } : {}),
       ...(utmCampaign ? { utmCampaign } : {}),
+      ...extraUtm,
       ...(input.landingPath ? { landingPath: input.landingPath } : {}),
     }
   }
@@ -522,6 +580,7 @@ export function resolveAttribution(input: {
       referrerHost: externalHost,
       ...(utmMedium ? { utmMedium } : {}),
       ...(utmCampaign ? { utmCampaign } : {}),
+      ...extraUtm,
       ...(input.landingPath ? { landingPath: input.landingPath } : {}),
     }
   }
@@ -532,6 +591,7 @@ export function resolveAttribution(input: {
     channel: 'direct',
     referrerHost: 'Direct',
     ...(utmCampaign ? { utmCampaign } : {}),
+    ...extraUtm,
     ...(input.landingPath ? { landingPath: input.landingPath } : {}),
   }
 }

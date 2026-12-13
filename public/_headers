@@ -73,13 +73,19 @@
 /kit/downloads/front-end-kit.md
   Content-Type: text/markdown; charset=utf-8
 
-# Management and machine endpoints are reachable without being search results.
+# Management, redirect, and machine endpoints are reachable without being search results.
 /admin
   X-Robots-Tag: noindex, nofollow
 /admin/*
   X-Robots-Tag: noindex, nofollow
 /agent/*
   X-Robots-Tag: noindex, nofollow
+/r
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/r/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 /404.html
   X-Robots-Tag: noindex
 

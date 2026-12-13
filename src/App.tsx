@@ -16,7 +16,7 @@ import { Work } from '@/components/sections/Work'
 import { Marquee } from '@/components/ui/Marquee'
 import { sectionIds } from '@/data/profile'
 import { useLanguage } from '@/i18n/LanguageContext'
-import { trackEvent } from '@/lib/analytics'
+import { captureAttributionAndCleanUrl, trackEvent } from '@/lib/analytics'
 import { onFirstInteraction } from '@/lib/defer'
 
 const techMarquee = [
@@ -36,6 +36,10 @@ const techMarquee = [
 /** Fire one pageview, then a one-time `section_view` as each section appears. */
 function usePageTracking() {
   useEffect(() => {
+    // Capture UTM / `ref` attribution and clean the address bar immediately on
+    // landing — without loading Firebase or waiting for the first interaction.
+    captureAttributionAndCleanUrl()
+
     // Deferred so the Firestore SDK never loads during the load window; the
     // hide flush still records visitors who bounce without interacting.
     const cancelPageview = onFirstInteraction(() => trackEvent('pageview'), {

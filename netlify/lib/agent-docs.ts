@@ -591,14 +591,18 @@ idioma do site, o domínio de origem, um país estimado e a data.
 ## Estatísticas de acesso
 
 Analytics próprio, de primeira parte. Sem cookies, sem Google Analytics, sem
-qualquer script de terceiro, sem geolocalização por IP. Por evento:
+qualquer script de terceiro, sem GPS e **sem armazenar endereço IP**. Por evento:
 
 - Um identificador aleatório no \`localStorage\` e outro no \`sessionStorage\`,
   que morre ao fechar a aba. Números aleatórios, não perfis.
 - Página visitada, horário e qual evento ocorreu.
 - Tipo de dispositivo, navegador, sistema operacional, resolução e idioma.
-- Site de origem, quando há.
-- Fuso horário, do qual se estima um país — aproximação deliberada.
+- Site de origem (ou parâmetros \`utm_*\` / \`ref\`, inclusive via links curtos
+  próprios \`/r/…\`), guardados apenas na \`sessionStorage\` e removidos da barra
+  de endereço.
+- Localização aproximada (país, estado e cidade) lida uma vez por sessão na
+  borda da Netlify (\`context.geo\`), sem armazenar IP, CEP ou coordenadas, com
+  fallback para estimativa de país pelo fuso horário.
 
 - **Base legal**: legítimo interesse.
 - **Retenção**: 12 meses.

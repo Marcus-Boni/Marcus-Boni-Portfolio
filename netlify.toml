@@ -109,3 +109,19 @@
 [[edge_functions]]
   function = "agent-github"
   path = "/agent/v1/github"
+
+# First-party short links (`/r/:slug`) backed by Firestore `short_links/{slug}`.
+# Enforces an internal-route allowlist; always answers 302 with no-store/noindex.
+[[edge_functions]]
+  function = "shortlink"
+  path = "/r"
+
+[[edge_functions]]
+  function = "shortlink"
+  path = "/r/*"
+
+# Lightweight session-scoped approximate geolocation from Netlify `context.geo`
+# (country/region/city only; never logs or persists visitor IP).
+[[edge_functions]]
+  function = "agent-geo"
+  path = "/agent/v1/geo"

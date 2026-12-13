@@ -159,8 +159,9 @@ describe('/privacy content matches the code', () => {
     expect(analytics).toContain('sessionStorage')
   })
 
-  it('claims no IP geolocation, and the country really comes from the timezone', () => {
-    expect(text).toContain('não faz geolocalização por IP')
+  it('claims no stored IP and documents edge coarse geo with timezone fallback', () => {
+    expect(text).toContain('não armazena endereço IP')
+    expect(text).toContain('context.geo')
     expect(analytics).toContain('countryFromTimezone')
   })
 

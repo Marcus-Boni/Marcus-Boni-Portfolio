@@ -1,13 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  _resetAnalyticsStateForTests,
+  captureAttributionAndCleanUrl,
+} from '@/lib/analytics'
 import {
   CHANNEL_LABEL,
   isBotUserAgent,
   isLocalOrPreviewHost,
   parseUtmParams,
   resolveAttribution,
+  stripAttributionParams,
 } from '@/lib/analytics-attribution'
-import { summarize, type AnalyticsEvent } from '@/admin/services/analytics'
+import { eventsToCsv, summarize, type AnalyticsEvent } from '@/admin/services/analytics'
 
 function makeEvent(overrides: Partial<AnalyticsEvent> = {}): AnalyticsEvent {
   return {
@@ -241,5 +246,185 @@ describe('analytics summary — owner filtering & session-level attribution', ()
     expect(unfiltered.filteredEvents).toBe(0)
     expect(unfiltered.sessions.current).toBe(4)
     expect(unfiltered.recentSessions.some((s) => s.visitorId === 'owner-laptop' && s.isOwner)).toBe(true)
+  })
+
+  it('aggregates coarse edge geo (country, region, city) per session and includes it in CSV export', () => {
+    const events: AnalyticsEvent[] = [
+      makeEvent({
+        visitorId: 'v-es',
+        sessionId: 's-es',
+        country: 'Brazil',
+        countryCode: 'BR',
+        region: 'Espírito Santo',
+        regionCode: 'ES',
+        city: 'Vitória',
+        createdAt: new Date('2026-11-27T15:00:00.000Z'),
+      }),
+      makeEvent({
+        visitorId: 'v-es',
+        sessionId: 's-es',
+        path: '/blog',
+        country: 'Brazil',
+        countryCode: 'BR',
+        region: 'Espírito Santo',
+        regionCode: 'ES',
+        city: 'Vitória',
+        createdAt: new Date('2026-11-27T15:01:00.000Z'),
+      }),
+      makeEvent({
+        visitorId: 'v-pt',
+        sessionId: 's-pt',
+        country: 'Portugal',
+        countryCode: 'PT',
+        region: 'Lisbon',
+        city: 'Lisbon',
+        createdAt: new Date('2026-11-27T16:00:00.000Z'),
+      }),
+    ]
+
+    const result = summarize(events, '7d', { now, excludeOwner: true })
+    expect(result.byRegion).toEqual([
+      { name: 'Espírito Santo, BR', count: 1, previous: 0 },
+      { name: 'Lisbon, PT', count: 1, previous: 0 },
+    ])
+    expect(result.byCity).toEqual([
+      { name: 'Lisbon, PT', count: 1, previous: 0 },
+      { name: 'Vitória, ES', count: 1, previous: 0 },
+    ])
+    expect(result.recentSessions.find((s) => s.sessionId === 's-es')?.locationLabel).toBe(
+      'Vitória, ES',
+    )
+    expect(result.recentSessions.find((s) => s.sessionId === 's-pt')?.locationLabel).toBe(
+      'Lisbon, Portugal',
+    )
+
+    const csv = eventsToCsv(events)
+    expect(csv.split('\n')[0]).toContain(',country,countryCode,region,city,language')
+    expect(csv).toContain('Vitória')
+    expect(csv).toContain('Espírito Santo')
+  })
+})
+
+describe('UTM & ref automatic URL cleanup', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    _resetAnalyticsStateForTests()
+  })
+
+  it('strips only utm_* and ref params while preserving unrelated query params', () => {
+    expect(
+      stripAttributionParams(
+        '?utm_source=linkedin&utm_medium=profile&utm_campaign=portfolio&utm_term=rust&utm_content=cta&ref=bio',
+      ),
+    ).toEqual({ nextSearch: '', changed: true })
+
+    expect(
+      stripAttributionParams('?demo=1&utm_source=github&track_dev=1&ref=readme&tag=ai'),
+    ).toEqual({ nextSearch: '?demo=1&track_dev=1&tag=ai', changed: true })
+
+    expect(stripAttributionParams('?demo=1&track_dev=1')).toEqual({
+      nextSearch: '?demo=1&track_dev=1',
+      changed: false,
+    })
+
+    expect(stripAttributionParams('')).toEqual({ nextSearch: '', changed: false })
+  })
+
+  it('captures attribution into mb-session-attribution before cleaning the address bar', () => {
+    const storage = new Map<string, string>()
+    const sessionStorageMock = {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        storage.set(key, value)
+      },
+      removeItem: (key: string) => {
+        storage.delete(key)
+      },
+    }
+    const routerState = { idx: 0, key: 'landing' }
+    const replaceState = vi.fn()
+
+    vi.stubGlobal('window', { history: { state: routerState, replaceState } })
+    vi.stubGlobal('history', { state: routerState, replaceState })
+    vi.stubGlobal('location', {
+      pathname: '/blog',
+      search: '?demo=1&utm_source=linkedin&utm_medium=profile&utm_campaign=portfolio&utm_term=ts&utm_content=hero&ref=cv&track_dev=1',
+      hash: '#recent',
+      host: 'marcusboni.com.br',
+      hostname: 'marcusboni.com.br',
+    })
+    vi.stubGlobal('document', { referrer: '' })
+    vi.stubGlobal('sessionStorage', sessionStorageMock)
+
+    const captured = captureAttributionAndCleanUrl()
+
+    expect(captured).toMatchObject({
+      source: 'LinkedIn',
+      channel: 'social',
+      utmSource: 'linkedin',
+      utmMedium: 'profile',
+      utmCampaign: 'portfolio',
+      utmTerm: 'ts',
+      utmContent: 'hero',
+      ref: 'cv',
+      landingPath: '/blog',
+    })
+
+    // Persisted in sessionStorage before cleaning the URL
+    const persisted = JSON.parse(storage.get('mb-session-attribution') ?? '{}')
+    expect(persisted).toMatchObject({
+      source: 'LinkedIn',
+      utmSource: 'linkedin',
+      utmMedium: 'profile',
+      utmCampaign: 'portfolio',
+      utmTerm: 'ts',
+      utmContent: 'hero',
+      ref: 'cv',
+    })
+
+    // Preserves history.state, pathname, non-attribution params (?demo=1, ?track_dev=1) and #hash
+    expect(replaceState).toHaveBeenCalledTimes(1)
+    expect(replaceState).toHaveBeenCalledWith(routerState, '', '/blog?demo=1&track_dev=1#recent')
+  })
+
+  it('does not touch history.replaceState when no attribution params are present or on /admin', () => {
+    const storage = new Map<string, string>()
+    const sessionStorageMock = {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        storage.set(key, value)
+      },
+      removeItem: (key: string) => {
+        storage.delete(key)
+      },
+    }
+    const replaceState = vi.fn()
+
+    vi.stubGlobal('window', { history: { state: null, replaceState } })
+    vi.stubGlobal('history', { state: null, replaceState })
+    vi.stubGlobal('document', { referrer: '' })
+    vi.stubGlobal('sessionStorage', sessionStorageMock)
+
+    // Clean URL with only ?demo=1
+    vi.stubGlobal('location', {
+      pathname: '/blog',
+      search: '?demo=1',
+      hash: '',
+      host: 'marcusboni.com.br',
+      hostname: 'marcusboni.com.br',
+    })
+    captureAttributionAndCleanUrl()
+    expect(replaceState).not.toHaveBeenCalled()
+
+    // Admin route is ignored completely
+    vi.stubGlobal('location', {
+      pathname: '/admin/analytics',
+      search: '?utm_source=test',
+      hash: '',
+      host: 'marcusboni.com.br',
+      hostname: 'marcusboni.com.br',
+    })
+    expect(captureAttributionAndCleanUrl()).toBeNull()
+    expect(replaceState).not.toHaveBeenCalled()
   })
 })
