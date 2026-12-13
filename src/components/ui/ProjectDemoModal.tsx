@@ -364,9 +364,9 @@ function ScreeningPlayer({
   const progress = totalDuration > 0 ? Math.min(1, currentTime / totalDuration) : 0
 
   return (
-    <div ref={stageRef} className="flex min-h-0 flex-1 flex-col bg-ink">
-      <div className="relative flex min-h-0 flex-1 items-center justify-center bg-ink">
-        <div className="relative aspect-video max-h-[calc(100dvh-17.5rem)] w-full overflow-hidden">
+    <div ref={stageRef} className="flex min-h-0 flex-auto flex-col overflow-hidden bg-ink">
+      <div className="relative flex min-h-0 flex-auto flex-col items-center justify-center overflow-hidden bg-ink p-3 sm:px-6 sm:py-5 lg-short:py-3.5">
+        <div className="relative aspect-video min-h-0 max-h-full w-full overflow-hidden">
           <video
             ref={videoRef}
             src={project.demo.video}
@@ -402,7 +402,7 @@ function ScreeningPlayer({
               setPlaying(false)
               setFailed(true)
             }}
-            className="h-full w-full cursor-pointer object-contain"
+            className="absolute inset-0 h-full w-full cursor-pointer object-contain"
           >
             <track kind="captions" />
           </video>
@@ -461,7 +461,7 @@ function ScreeningPlayer({
       </div>
 
       {/* ── Docked Transport Controls (unobstructed video + AA contrast) ── */}
-      <div className="border-t border-line bg-ink-soft px-4 pt-2.5 pb-3 sm:px-6">
+      <div className="shrink-0 border-t border-line bg-ink-soft px-4 pt-2.5 pb-3 sm:px-6">
         <div
           ref={scrubberRef}
           role="slider"
@@ -677,26 +677,31 @@ export function ProjectDemoModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.99 }}
             transition={{ duration: reduced ? 0.01 : 0.36, ease: [0.16, 1, 0.3, 1] }}
-            className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden border border-line bg-ink text-bone sm:max-h-[calc(100dvh-3rem)]"
+            className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden border border-line bg-ink text-bone sm:max-h-[calc(100dvh-3rem)] md:max-h-[calc(100dvh-4rem)]"
           >
             {/* ── Masthead ── */}
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-6">
-              <div className="flex min-w-0 items-baseline gap-3 sm:gap-4">
-                <span className="shrink-0 font-mono text-[11px] tracking-[0.2em] text-ember tabular-nums">
-                  {pad2(activeIndex + 1)} / {pad2(projects.length)}
-                </span>
+            <header className="relative z-10 flex shrink-0 flex-col gap-3 border-b border-line bg-ink px-4 py-3.5 sm:px-6 sm:py-4 md:flex-row md:items-center md:justify-between md:gap-6">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2.5 font-mono text-[10px] tracking-[0.2em] uppercase">
+                  <span className="shrink-0 text-ember tabular-nums">
+                    {pad2(activeIndex + 1)} / {pad2(projects.length)}
+                  </span>
+                  <span aria-hidden="true" className="text-line">
+                    ·
+                  </span>
+                  <span className="truncate text-smoke">
+                    {project.year} — {project.stack.slice(0, 4).join(' / ')}
+                  </span>
+                </div>
                 <h2
                   id={titleId}
-                  className="truncate font-display text-2xl leading-none text-bone sm:text-3xl"
+                  className="mt-1 truncate font-display text-2xl leading-[1.1] text-bone sm:text-[1.85rem]"
                 >
                   {project.title}
                 </h2>
-                <span className="hidden truncate font-mono text-[10px] tracking-[0.2em] text-smoke uppercase md:inline">
-                  {project.year} — {project.stack.slice(0, 4).join(' / ')}
-                </span>
               </div>
 
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-2.5 md:flex-nowrap">
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
@@ -706,7 +711,7 @@ export function ProjectDemoModal({
                     onClick={() =>
                       trackEvent('outbound_click', { label: `${project.title} (modal site)` })
                     }
-                    className="inline-flex h-9 items-center gap-2 border border-ember/70 px-3 font-mono text-[10px] tracking-[0.2em] text-ember uppercase transition-colors hover:border-ember hover:bg-ember hover:text-ink"
+                    className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap border border-ember/70 px-3 font-mono text-[10px] tracking-[0.2em] text-ember uppercase transition-colors hover:border-ember hover:bg-ember hover:text-ink"
                   >
                     <span>{t.work.visitSite}</span>
                     <ArrowUpRightIcon className="size-3.5" />
@@ -721,7 +726,7 @@ export function ProjectDemoModal({
                   onClick={() =>
                     trackEvent('outbound_click', { label: `${project.title} (modal)` })
                   }
-                  className="inline-flex h-9 items-center gap-2 border border-line px-3 font-mono text-[10px] tracking-[0.2em] text-bone uppercase transition-colors hover:border-ember hover:text-ember"
+                  className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap border border-line px-3 font-mono text-[10px] tracking-[0.2em] text-bone uppercase transition-colors hover:border-ember hover:text-ember"
                 >
                   <span>{t.work.viewOnGithub}</span>
                   <ArrowUpRightIcon className="size-3.5" />
@@ -733,7 +738,7 @@ export function ProjectDemoModal({
                   onClick={onClose}
                   data-cursor="link"
                   aria-label={t.work.modal.close}
-                  className="inline-flex h-9 items-center gap-2 border border-line px-3 font-mono text-[10px] tracking-[0.2em] text-bone-dim uppercase transition-colors hover:border-ember hover:text-ember"
+                  className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap border border-line px-3 font-mono text-[10px] tracking-[0.2em] text-bone-dim uppercase transition-colors hover:border-ember hover:text-ember"
                 >
                   <span className="hidden sm:inline">{t.work.modal.close}</span>
                   <CloseIcon className="size-3.5" />
@@ -755,8 +760,8 @@ export function ProjectDemoModal({
             />
 
             {/* ── Bottom description + Reel Switcher ── */}
-            <footer className="border-t border-line bg-ink px-4 py-3 sm:px-6">
-              <div className="flex flex-col gap-2.5">
+            <footer className="relative z-10 shrink-0 border-t border-line bg-ink px-4 py-3.5 sm:px-6">
+              <div className="flex flex-col gap-3">
                 <p className="line-clamp-2 max-w-3xl text-xs leading-relaxed text-bone-dim sm:text-sm">
                   {project.description[locale]}
                 </p>
