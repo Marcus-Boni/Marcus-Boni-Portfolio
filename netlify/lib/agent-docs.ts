@@ -111,6 +111,7 @@ products.
 | [Opt Suporte](https://github.com/Marcus-Boni/Opt-suporte) | 2026 | TypeScript, React, Fastify, PostgreSQL, MCP | Optsolv customer-support hub — client portal, back office, REST API and MCP server over one business and access layer, with team sign-in through Microsoft Entra ID (OIDC + PKCE) and the AI intake evaluated against a labelled set. |
 | [Opt News](https://github.com/Marcus-Boni/Opt-news) | 2026 | TypeScript, React, Fastify, PostgreSQL, AI | Internal tech-intelligence platform that collects official and press sources, summarizes them in Portuguese with AI clearly labelled as AI, and links each story to the team discussion and learning it sparked, with end-to-end provenance. |
 | [Sítio Recanto dos Amigos](https://github.com/Marcus-Boni/Sitio-Recanto-dos-Amigos) | 2026 | Astro, React, Tailwind CSS, GSAP, Netlify | Rental site in Astro, React, Tailwind v4 and GSAP/Lenis walking through a day from morning to night, with an interactive SVG map, accessible gallery and agent-ready delivery (llms.txt, JSON-LD and Markdown). Live at https://sitiorecantodosamigos.com.br. |
+| [Agent Studio](https://github.com/Marcus-Boni/agent-studio) | 2026 | TypeScript, Claude Code, React, Three.js, Astro | Free, open-source plugin that shows every Claude Code subagent on a live 3D stage, with real progress, alerts and a recap of the job. Its site, built with Astro and Three.js, plays out a whole job as the page scrolls. Live at https://agent-studio-plugin.pages.dev. |
 
 ## Professional experience
 

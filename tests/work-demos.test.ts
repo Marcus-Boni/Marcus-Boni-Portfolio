@@ -33,7 +33,7 @@ describe('Work curated demos & home visibility', () => {
     const shown = defaultProjects.filter((p) => p.home !== false)
     const hidden = defaultProjects.filter((p) => p.home === false)
 
-    expect(shown).toHaveLength(5)
+    expect(shown).toHaveLength(6)
     expect(hidden).toHaveLength(3)
 
     for (const project of shown) {
