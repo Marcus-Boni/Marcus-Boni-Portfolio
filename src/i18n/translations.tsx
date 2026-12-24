@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import type { Practice } from '@/data/practices'
+
 export type Locale = 'pt' | 'en'
 
 export interface Fact {
@@ -100,9 +102,15 @@ export interface Translation {
     statement: ReactNode
     intro: string
     seeProjects: string
+    /** How to read the figure, under it. */
+    hint: string
+    /** Leads into the practice or tool whose deliveries are on show. */
+    proof: string
+    /** Deliveries that used a tool and did not fit. */
+    more: (count: number) => string
+    groups: Record<Practice['group'], string>
     figcaption: string
     categories: { frontend: string; backend: string; data: string; ops: string }
-    descriptions: { frontend: string; backend: string; data: string; ops: string }
   }
   contact: {
     label: string
@@ -469,15 +477,13 @@ export const translations: Record<Locale, Translation> = {
         data: 'Dados',
         ops: 'Infraestrutura',
       },
-      intro: 'Da interface à operação: as ferramentas que uso para construir e evoluir produtos.',
+      intro: 'Seis práticas do meu trabalho, cada uma com os projetos em que foi usada.',
+      groups: { engineering: 'Fundamentos de engenharia', ai: 'Construção com IA' },
       seeProjects: 'Ver nos projetos',
-      figcaption: 'fig. 02 — a pilha',
-      descriptions: {
-        frontend: 'Aplicações web e mobile, interfaces autorais e WebGL.',
-        backend: 'Sistemas nativos, regras de negócio, integrações e servidores MCP.',
-        data: 'Persistência relacional, busca vetorial e plataformas de dados.',
-        ops: 'Ambientes, pipelines CI/CD, releases e operação em produção.',
-      },
+      proof: 'Onde usei:',
+      more: (count: number) => `e mais ${count}`,
+      hint: 'Cada fio liga um projeto às ferramentas dele. Escolha uma prática ou uma ferramenta.',
+      figcaption: 'fig. 02',
     },
     contact: {
       label: 'Próximo capítulo',
@@ -862,15 +868,13 @@ export const translations: Record<Locale, Translation> = {
         data: 'Data',
         ops: 'Infrastructure',
       },
-      intro: 'From interface to operations: the tools I use to build and evolve products.',
+      intro: 'Six practices from my work, each with the projects where it was used.',
+      groups: { engineering: 'Engineering fundamentals', ai: 'Building with AI' },
       seeProjects: 'See in projects',
-      figcaption: 'fig. 02 — the stack',
-      descriptions: {
-        frontend: 'Web and mobile applications, interfaces and WebGL craft.',
-        backend: 'Native systems, business logic, integrations and MCP servers.',
-        data: 'Relational persistence, vector retrieval and data platforms.',
-        ops: 'Environments, CI/CD pipelines, releases and production operations.',
-      },
+      proof: 'Where I used it:',
+      more: (count: number) => `and ${count} more`,
+      hint: 'Each thread links a project to its tools. Pick a practice or a tool.',
+      figcaption: 'fig. 02',
     },
     contact: {
       label: 'Next chapter',

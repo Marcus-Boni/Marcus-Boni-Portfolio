@@ -569,9 +569,25 @@ textarea {
   animation-delay: calc(var(--row, 0) * 45ms);
 }
 
-/* SplitType line masking */
-.split-line-mask .line {
+/* SplitType line masking, where characters rise inside their line. A line that
+   moves whole masks nothing: clipping it only shears the tail off a g, because
+   display leading is tighter than the type. */
+.split-line-mask .line:has(.char) {
   overflow: hidden;
+}
+
+/* The loom (fig. 02). A tool no thread on show passes through steps back. */
+.loom-word {
+  transition:
+    color 0.25s ease,
+    opacity 0.35s var(--ease-out-expo);
+}
+.loom-word[data-tone='far'] {
+  opacity: var(--dim);
+  color: var(--color-bone-dim);
+}
+.loom-word[data-tone='asked'] {
+  color: var(--color-ember);
 }
 
 /* Experience ledger — scroll spotlight. The class is added by the GSAP

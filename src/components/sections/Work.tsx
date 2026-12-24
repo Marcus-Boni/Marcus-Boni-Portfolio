@@ -507,7 +507,9 @@ export function Work() {
           'px-5 pt-28 md:px-8 md:pt-32 lg:pl-24 lg:pt-24 lg-short:pt-16 xl:pt-32',
           // A column, so the track below can take whatever height the heading
           // leaves: the panels then run to the bottom edge of the screen.
-          !reduced && 'lg:flex lg:h-svh lg:flex-col lg:overflow-hidden',
+          // The panels leave through the gutter, which is the section rail's:
+          // they fade out before they reach its numbers.
+          !reduced && 'lg:flex lg:h-svh lg:flex-col lg:overflow-hidden lg:mask-[linear-gradient(to_right,transparent_5rem,black_6rem)]',
         )}
       >
         <SectionHeading number="03" label={t.work.label} />

@@ -59,6 +59,7 @@ pnpm test     # vitest run
    seções para o SplitType e os ScrollTriggers refazerem o trabalho. Qualquer
    coisa fora do `<main>` que observe seções (o `SectionRail`, por exemplo)
    precisa reagir a `locale`.
+   Quem devolve o leitor ao lugar em que estava é `src/lib/hold-place.ts`.
 4. **O fundo do hero imprime o próprio código.** O texto atrás do nome é
    `src/animations/codeField.ts` lido com `?raw`: o comentário de abertura do
    arquivo aparece na tela, então escreva-o para ser lido. Os glifos são
@@ -106,6 +107,18 @@ pnpm test     # vitest run
    `pnpm exec vitest run tests/kit.test.ts -u`); `tests/theme.test.ts` confere
    as cópias e o contraste AA de cada par. As páginas estáticas não têm script
    (teste em `tests/trust-pages.test.ts`), então seguem só o sistema.
+
+9. **A seção de ferramentas afirma coisas (fig. 02, o tear).** As seis práticas
+   vivem em `src/data/practices.ts`: cada prova aponta uma entrega (título do
+   projeto ou id da experiência) e o trecho do registro que a sustenta (`cites`,
+   conferido em `tests/practices.test.ts`). Entrega renomeada ou removida no
+   CMS some da prática, e prática sem prova some da página. Só as entregas da
+   prática escolhida viram fio; nunca desenhe todas. O fio só amarra nas
+   ferramentas que `stackThreads` acha no `stack` e no texto da entrega, e
+   nunca passa por trás de um nome que não usou (`tests/loom.test.ts`).
+   `src/animations/loom.ts` é carregado por `import()` e não pode importar
+   `@/animations/gsap` (armadilha 1). Entregas com `home: false` também
+   aparecem aqui.
 
 ## Diário em desenvolvimento
 

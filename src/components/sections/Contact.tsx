@@ -63,7 +63,7 @@ export function Contact() {
               type="button"
               onClick={() => triggerAgentDrawer()}
               data-cursor="link"
-              className="font-mono text-[11px] tracking-[0.16em] text-ember uppercase underline decoration-ember/50 underline-offset-4 transition-colors hover:text-bone hover:decoration-bone"
+              className="text-left font-mono text-[11px] tracking-[0.16em] text-ember uppercase underline decoration-ember/50 underline-offset-4 transition-colors hover:text-bone hover:decoration-bone"
             >
               {t.contact.askCta}
             </button>
