@@ -590,6 +590,21 @@ textarea {
   color: var(--color-ember);
 }
 
+/* The letter's microphone, while it listens. */
+.voice-bar {
+  animation: voice-bar 0.9s ease-in-out infinite alternate;
+}
+@keyframes voice-bar {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-bar {
+    animation: none;
+  }
+}
+
 /* Experience ledger — scroll spotlight. The class is added by the GSAP
    scope, so no-JS / reduced-motion readers keep full-contrast entries. */
 /* Entries away from the reading line step back, but stay readable: at

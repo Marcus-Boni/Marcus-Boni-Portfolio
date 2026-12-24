@@ -120,6 +120,16 @@ pnpm test     # vitest run
    `@/animations/gsap` (armadilha 1). Entregas com `home: false` também
    aparecem aqui.
 
+10. **O contato é uma carta.** As opções vivem em
+   `src/lib/letter.ts` e as frases delas em `t.contact`: opção nova pede texto
+   nos dois idiomas. A mensagem enviada é só a composição dessas frases com a
+   nota, então o esquema de `messages` e o `firestore.rules` não mudam.
+   **O servidor de desenvolvimento grava no Firestore de produção:** enviar o
+   formulário em localhost põe uma mensagem real no `/admin`. Para testar o
+   envio, troque `src/lib/messages.ts` por um simulador num plugin do Vite e
+   confira que ele foi servido antes de clicar. O texto que muda sozinho usa
+   `Written`, nunca SplitType, que briga com a atualização do React.
+
 ## Diário em desenvolvimento
 
 Sem posts publicados o índice mostra o estado vazio. Para desenhar e revisar com

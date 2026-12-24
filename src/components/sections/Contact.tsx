@@ -1,81 +1,118 @@
-import { useSiteContent } from '@/content/SiteContentContext'
-import { useMagnetic } from '@/hooks/useMagnetic'
-import { useScramble } from '@/hooks/useScramble'
-import { useScrollReveal } from '@/hooks/useScrollReveal'
-import { useLanguage } from '@/i18n/LanguageContext'
-import { trackEvent } from '@/lib/analytics'
-import { triggerAgentDrawer } from '@/lib/agent-trigger'
-import { Button } from '@/components/ui/button'
-import { ContactForm } from '@/components/sections/ContactForm'
+import { useLayoutEffect, useRef, useState } from 'react'
+
+import { gsap } from '@/animations/gsap'
+import { LetterSheet } from '@/components/contact/LetterSheet'
+import { Written } from '@/components/contact/Written'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { useSiteContent } from '@/content/SiteContentContext'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { useLanguage } from '@/i18n/LanguageContext'
+import { triggerAgentDrawer } from '@/lib/agent-trigger'
+import { trackEvent } from '@/lib/analytics'
+import { blankLetter, timings, topics, type Letter } from '@/lib/letter'
+import { isLocaleTransitioning } from '@/lib/locale-transition'
+
+/** The draft outlives the section: a language switch builds the page again. */
+let kept = blankLetter
+
+/** One question answered with a tap. Native radios, so arrows and forms work. */
+function Choice<T extends string>({ name, legend, options, value, onPick }: {
+  name: string
+  legend: string
+  options: { id: T; label: string }[]
+  value: T | null
+  onPick: (id: T) => void
+}) {
+  return (
+    <fieldset>
+      <legend className="text-sm text-bone-dim">{legend}</legend>
+      <div className="mt-3 flex flex-wrap gap-2.5">
+        {options.map(({ id, label }) => (
+          <label key={id}
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-smoke px-5 text-[0.9375rem] text-bone transition-[background-color,border-color,color,scale] duration-200 select-none hover:border-ember active:scale-[0.97] has-checked:border-ember has-checked:bg-ember has-checked:font-medium has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ember">
+            <input type="radio" name={name} value={id} checked={value === id}
+              onChange={() => onPick(id)} className="sr-only" />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
 
 /**
- * Closing statement and contact. A giant serif invitation, one magnetic
- * call-to-action, and the social index as a footer colophon.
+ * The closing invitation, and a contact form nobody has to fill in. Tapping a
+ * subject rewrites the title and writes the letter beside it (`LetterSheet`);
+ * the whole exchange can be two taps and an address the browser already knows.
  */
 export function Contact() {
   const { t } = useLanguage()
+  const c = t.contact
   const { content } = useSiteContent()
   const { profile, socials } = content
-  const titleRef = useScrollReveal<HTMLHeadingElement>({
-    mode: 'lines',
-    stagger: 0.12,
-  })
-  const magneticRef = useMagnetic<HTMLDivElement>(0.25)
-  const { ref: ctaRef, scramble: scrambleCta } = useScramble<HTMLSpanElement>(
-    t.contact.cta,
-  )
+  const reduced = usePrefersReducedMotion()
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const choicesRef = useRef<HTMLDivElement>(null)
+  const [letter, setLetter] = useState<Letter>(kept)
+  const change = (next: Partial<Letter>) => setLetter((now) => (kept = { ...now, ...next }))
+
+  // the three lines rise into place, once
+  useLayoutEffect(() => {
+    if (reduced || isLocaleTransitioning()) return
+    const context = gsap.context(() => {
+      gsap.from('[data-line]', {
+        yPercent: 120, duration: 1.1, stagger: 0.12,
+        scrollTrigger: { trigger: titleRef.current, start: 'top 85%', once: true },
+      })
+    }, titleRef)
+    return () => context.revert()
+  }, [reduced])
+
+  // masked with room for the tail of a g, which display leading cuts off
+  const line = 'block overflow-hidden pt-[0.06em] pb-[0.2em] -mb-[0.2em]'
 
   return (
     <section
       id="contact"
-      className="relative flex min-h-svh flex-col justify-between px-5 pt-28 md:px-8 md:pt-40 lg:pl-24"
+      className="relative flex min-h-svh flex-col justify-between px-5 pt-24 md:px-8 lg:pt-12 lg:pl-24"
       aria-label={t.sections.contact}
     >
       <div>
-        <SectionHeading number="06" label={t.contact.label} />
+        <SectionHeading number="06" label={c.label} />
 
-        <h2
-          ref={titleRef}
-          data-reveal
-          className="mt-14 font-display text-[clamp(3rem,9.5vw,9rem)] leading-[1.02]"
-        >
-          {t.contact.title}
-        </h2>
+        <div className="mt-10 grid gap-x-16 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:grid-cols-[minmax(0,1fr)_31rem] xl:gap-x-24 xl:pr-14">
+          <div>
+            <h2 ref={titleRef} className="font-display text-[clamp(2.625rem,6.1vw,6.5rem)] leading-[1.02]">
+              <span className={line}><span data-line className="block">{c.title.opening}</span></span>{' '}
+              <span className={line}>
+                <span data-line className="block whitespace-nowrap text-ember italic">
+                  <Written mode="roll" text={letter.topic ? c.what.options[letter.topic].title : c.title.something} />
+                </span>
+              </span>{' '}
+              <span className={line}><span data-line className="block">{c.title.lasting}.</span></span>
+            </h2>
+            <p className="mt-6 max-w-md text-base leading-relaxed text-bone-dim">{c.blurb}</p>
 
-        <div className="mt-16 flex flex-col items-start gap-10 md:flex-row md:items-center md:gap-16">
-          <div
-            ref={magneticRef}
-            className="inline-block"
-            onPointerEnter={() => scrambleCta()}
-          >
-            <Button asChild size="pill" variant="ember" data-cursor="link">
-              <a href={`mailto:${profile.email}`}>
-                <span ref={ctaRef}>{t.contact.cta}</span>
-              </a>
-            </Button>
-          </div>
-          <div className="max-w-sm space-y-3">
-            <p className="text-sm leading-relaxed text-bone-dim">
-              {t.contact.blurb}
-            </p>
-            <button
-              type="button"
-              onClick={() => triggerAgentDrawer()}
-              data-cursor="link"
-              className="text-left font-mono text-[11px] tracking-[0.16em] text-ember uppercase underline decoration-ember/50 underline-offset-4 transition-colors hover:text-bone hover:decoration-bone"
-            >
-              {t.contact.askCta}
+            <div ref={choicesRef} className="mt-9 flex max-w-xl flex-col gap-8">
+              <Choice name="topic" legend={c.what.legend} value={letter.topic}
+                options={topics.map((id) => ({ id, label: c.what.options[id].chip }))}
+                onPick={(topic) => change({ topic })} />
+              <Choice name="timing" legend={c.when.legend} value={letter.timing}
+                options={timings.map((id) => ({ id, label: c.when.options[id].chip }))}
+                onPick={(timing) => change({ timing })} />
+            </div>
+            <button type="button" onClick={() => triggerAgentDrawer()}
+              className="mt-7 min-h-11 cursor-pointer text-left text-sm text-bone-dim underline underline-offset-4 transition-colors hover:text-ember">
+              {c.askCta}
             </button>
           </div>
-        </div>
 
-        <div className="mt-16 md:mt-20">
-          <ContactForm />
+          <LetterSheet letter={letter} onChange={change}
+            onMissing={() => choicesRef.current?.querySelector('input')?.focus()} />
         </div>
       </div>
 
-      <footer className="mt-28 border-t border-line py-8">
+      <footer className="mt-20 border-t border-line py-8">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <ul className="flex flex-col gap-6 sm:flex-row sm:gap-x-10 sm:gap-y-3" role="list">
             {socials.map((social) => (

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { Practice } from '@/data/practices'
+import type { Timing, Topic } from '@/lib/letter'
 
 export type Locale = 'pt' | 'en'
 
@@ -114,21 +115,34 @@ export interface Translation {
   }
   contact: {
     label: string
-    title: ReactNode
-    cta: string
+    /** Three lines; the middle one is rewritten by the subject chosen. */
+    title: { opening: string; something: string; lasting: string }
     blurb: string
     askCta: string
-    form: {
-      heading: string
-      name: string
-      email: string
-      message: string
+    /** `chip` is the choice, `title` its line in the title, `line` in the letter. */
+    what: { legend: string; options: Record<Topic, { chip: string; title: string; line: string }> }
+    when: { legend: string; options: Record<Timing, { chip: string; line: string }> }
+    letter: {
+      subject: string
+      greeting: string
+      blank: string
+      note: string
+      speak: string
+      stop: string
+      listening: string
+      transcribed: string
+      denied: string
+      reply: string
+      sign: string
       send: string
-      sending: string
-      success: string
-      error: string
-      offline: string
+      ownMail: string
+      missing: string
+      sent: string
+      sentTo: (email: string) => string
+      again: string
     }
+    /** Shared with the dossier's message card. */
+    form: { name: string; email: string; message: string; sending: string; error: string }
   }
   blog: {
     /** Label used in the header link and the menu overlay. */
@@ -487,26 +501,53 @@ export const translations: Record<Locale, Translation> = {
     },
     contact: {
       label: 'Próximo capítulo',
-      title: (
-        <>
-          Vamos construir algo <em className="text-ember">que dure</em>.
-        </>
-      ),
-      cta: 'Escreva para mim',
-      blurb:
-        'Aberto a projetos, colaborações e boas conversas sobre engenharia de software e IA aplicada — em português ou inglês.',
-      askCta: 'Ou consulte o dossiê / analise uma vaga (/fit) →',
+      title: { opening: 'Vamos construir', something: 'algo', lasting: 'que dure' },
+      blurb: 'Toque no que combina com você e a carta se escreve. Só falta dizer para onde respondo.',
+      askCta: 'Tem uma vaga? Veja se combina comigo',
+      what: {
+        legend: 'Sobre o que é?',
+        options: {
+          ai: { chip: 'Produto com IA', title: 'um produto com IA', line: 'Quero construir um produto com IA e gostaria da sua ajuda.' },
+          agent: { chip: 'Agente de IA', title: 'um agente de IA', line: 'Quero colocar um agente de IA para trabalhar com o meu time.' },
+          web: { chip: 'Sistema web', title: 'um sistema web', line: 'Preciso de um sistema web feito sob medida.' },
+          integration: { chip: 'Integração', title: 'uma integração', line: 'Preciso integrar sistemas que hoje não conversam.' },
+          job: { chip: 'Vaga no meu time', title: 'um time', line: 'Tenho uma vaga no meu time e queria conversar sobre ela.' },
+          talk: { chip: 'Só conversar', title: 'uma conversa', line: 'Queria trocar uma ideia sobre tecnologia.' },
+        },
+      },
+      when: {
+        legend: 'Para quando?',
+        options: {
+          now: { chip: 'Agora', line: 'Podemos começar já.' },
+          months: { chip: 'Próximos meses', line: 'A ideia é para os próximos meses.' },
+          open: { chip: 'Sem data', line: 'Ainda não há uma data.' },
+        },
+      },
+      letter: {
+        subject: 'Carta para Marcus',
+        greeting: 'Oi, Marcus.',
+        blank: 'Escolha um assunto e esta parte se escreve.',
+        note: 'Quer contar mais? Escreva ou fale.',
+        speak: 'Ditar por voz',
+        stop: 'Parar de ouvir',
+        listening: 'Pode falar…',
+        transcribed: 'Ouvindo. Seu navegador transcreve, e só o texto é enviado.',
+        denied: 'Não consegui usar o microfone. Dá para escrever aqui.',
+        reply: 'Respondo em (seu e-mail)',
+        sign: 'Assinado',
+        send: 'Enviar carta',
+        ownMail: 'Enviar pelo meu e-mail',
+        missing: 'Escolha um assunto ou escreva uma linha.',
+        sent: 'Enviada',
+        sentTo: (email) => `Carta enviada. Respondo em ${email}.`,
+        again: 'Escrever outra',
+      },
       form: {
-        heading: 'Ou mande uma mensagem direto por aqui',
         name: 'Nome',
         email: 'E-mail',
         message: 'Mensagem',
-        send: 'Enviar mensagem',
         sending: 'Enviando…',
-        success: 'Mensagem enviada — retorno em breve. Obrigado!',
-        error: 'Algo deu errado. Tente novamente ou use o e-mail acima.',
-        offline:
-          'Formulário indisponível no momento — use o botão de e-mail acima.',
+        error: 'A carta não saiu. Tente de novo em alguns segundos ou envie pelo seu e-mail.',
       },
     },
     blog: {
@@ -878,25 +919,53 @@ export const translations: Record<Locale, Translation> = {
     },
     contact: {
       label: 'Next chapter',
-      title: (
-        <>
-          Let&apos;s build something <em className="text-ember">that lasts</em>.
-        </>
-      ),
-      cta: 'Write to me',
-      blurb:
-        'Open to projects, collaborations and sharp conversations on software engineering and applied AI — in Portuguese or English.',
-      askCta: 'Or query the dossier / check role fit (/fit) →',
+      title: { opening: 'Let’s build', something: 'something', lasting: 'that lasts' },
+      blurb: 'Tap what fits and the letter writes itself. All it needs is where to reply.',
+      askCta: 'Hiring? See if the role fits me',
+      what: {
+        legend: 'What is it about?',
+        options: {
+          ai: { chip: 'AI product', title: 'an AI product', line: 'I want to build an AI product and would like your help.' },
+          agent: { chip: 'AI agent', title: 'an AI agent', line: 'I want to put an AI agent to work with my team.' },
+          web: { chip: 'Web system', title: 'a web system', line: 'I need a web system made to measure.' },
+          integration: { chip: 'Integration', title: 'an integration', line: 'I need to connect systems that do not talk to each other today.' },
+          job: { chip: 'Role on my team', title: 'a team', line: 'I have a role on my team and would like to talk about it.' },
+          talk: { chip: 'Just talk', title: 'a conversation', line: 'I would like to trade ideas about technology.' },
+        },
+      },
+      when: {
+        legend: 'When?',
+        options: {
+          now: { chip: 'Now', line: 'We can start right away.' },
+          months: { chip: 'Coming months', line: 'The plan is for the coming months.' },
+          open: { chip: 'No date', line: 'There is no date yet.' },
+        },
+      },
+      letter: {
+        subject: 'Letter to Marcus',
+        greeting: 'Hi Marcus,',
+        blank: 'Pick a subject and this part writes itself.',
+        note: 'Want to say more? Type or speak.',
+        speak: 'Dictate by voice',
+        stop: 'Stop listening',
+        listening: 'Go ahead…',
+        transcribed: 'Listening. Your browser transcribes, and only the text is sent.',
+        denied: 'I could not use the microphone. You can type here.',
+        reply: 'Reply to (your email)',
+        sign: 'Signed',
+        send: 'Send letter',
+        ownMail: 'Send from my own email',
+        missing: 'Pick a subject or write a line.',
+        sent: 'Sent',
+        sentTo: (email) => `Letter sent. I will reply to ${email}.`,
+        again: 'Write another',
+      },
       form: {
-        heading: 'Or send a message right here',
         name: 'Name',
         email: 'Email',
         message: 'Message',
-        send: 'Send message',
         sending: 'Sending…',
-        success: "Message sent — I'll get back to you soon. Thanks!",
-        error: 'Something went wrong. Try again or use the email above.',
-        offline: 'Form unavailable right now — use the email button above.',
+        error: 'The letter did not go out. Try again in a few seconds or send it from your own email.',
       },
     },
     blog: {
