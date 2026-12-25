@@ -47,10 +47,14 @@ export function currentTheme(): Theme {
  * `light-dark()` pair.
  */
 export function paintColor(el: HTMLElement, token: string): string {
-  const before = el.style.color
+  const { color: before, transition } = el.style
+  // an element that eases its colour would answer with the one it is leaving,
+  // and under reduced motion the stylesheet gives every element a duration
+  el.style.setProperty('transition', 'none', 'important')
   el.style.color = `var(${token})`
   const color = getComputedStyle(el).color
   el.style.color = before
+  el.style.transition = transition
   return color
 }
 

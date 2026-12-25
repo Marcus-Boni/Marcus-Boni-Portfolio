@@ -2,18 +2,10 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Stack } from '@/components/sections/Stack'
-import { practices } from '@/data/practices'
-import {
-  experience, projects, techStack,
-  type Experience, type Project, type TechItem,
-} from '@/data/profile'
+import { projects, techStack, type Project, type TechItem } from '@/data/profile'
+import { translations } from '@/i18n/translations'
 
-const state = vi.hoisted(() => ({
-  techStack: [] as TechItem[],
-  projects: [] as Project[],
-  experience: { projects: [] } as unknown as Experience,
-}))
-vi.mock('lenis/react', () => ({ useLenis: () => null }))
+const state = vi.hoisted(() => ({ techStack: [] as TechItem[], projects: [] as Project[] }))
 vi.mock('@/content/SiteContentContext', () => ({
   useSiteContent: () => ({ content: state }),
 }))
@@ -25,48 +17,50 @@ vi.mock('@/i18n/LanguageContext', async () => {
 const render = () => renderToStaticMarkup(createElement(Stack))
 
 describe('technology overview', () => {
-  beforeEach(() => { Object.assign(state, { techStack, projects, experience }) })
+  beforeEach(() => { Object.assign(state, { techStack, projects }) })
 
   it('shows the entire stack once without requiring visitors to open panels', () => {
     const html = render()
     for (const tech of techStack) {
-      // a name with deliveries behind it is a button, one with none plain text
-      expect(html.match(new RegExp(`>${tech.name.replace(/[.#+]/g, '\\$&')}(</button>)?</li>`, 'g')))
-        .toHaveLength(1)
+      expect(html.match(new RegExp(`>${tech.name.replace(/[.#+]/g, '\\$&')}</li>`, 'g'))).toHaveLength(1)
     }
-    // four layers of tools, two groups of practices
-    expect(html.match(/<h3\b/g)).toHaveLength(6)
+    expect(html.match(/<h3\b/g)).toHaveLength(4)
     expect(html).not.toMatch(/\shidden(?:=|\s|>)/)
-    expect(html).toContain('href="#work"')
   })
 
-  it('says every practice in full, and opens on the first with its proof', () => {
+  it('opens finished: five steps on, a product chosen and its own tools lit', () => {
     const html = render()
-    for (const { title, summary } of practices) {
-      expect(html).toContain(`>${title.pt}</span>`)
-      expect(html).toContain(summary.pt)
+    expect(html.match(/role="switch" aria-checked="true"/g)).toHaveLength(5)
+    // the two words of a switch are its accessible name, so a space must part them
+    expect(html.replace(/<[^>]+>/g, '')).toContain(translations.pt.craft.steps.plan.join(' '))
+    expect(html).toMatch(/aria-pressed="true"[^>]*>OptTime</)
+    expect(html).toContain('alt="OptTime"')
+    expect(html).toMatch(/data-used="true"[^>]*>PostgreSQL</)
+    expect(html).not.toMatch(/data-used="true"[^>]*>Rust</)
+  })
+
+  it('offers only products it has a film of', () => {
+    const html = render()
+    for (const { title, demo } of projects) {
+      expect(html.includes(`>${title}</button>`)).toBe(Boolean(demo))
     }
-    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
-    for (const { note } of practices[0].proof) expect(html).toContain(note.pt)
+    state.projects = projects.filter(({ demo }) => !demo)
+    const bare = render()
+    expect(bare).not.toContain('role="switch"')
+    expect(bare).toContain('>React</li>')
   })
 
-  it('claims no practice the published content no longer proves', () => {
-    state.projects = []
-    state.experience = { ...experience, projects: experience.projects.filter(({ id }) => id === 'plano-de-corte') }
-    const html = render()
-    expect(html).toContain('id="practices-engineering"')
-    expect(html).not.toContain('id="practices-ai"')
-    expect(html).not.toContain(practices[0].summary.pt)
+  it('stays short: the point is made by the figure, not by reading', () => {
+    const words = render()
+      .replace(/<ul role="list" class="mt-2.*?<\/ul>/gs, ' ')
+      .replace(/<[^>]+>/g, ' ').replace(/&\w+;/g, ' ').trim().split(/\s+/)
+    expect(words.length).toBeLessThan(50)
   })
 
-  it('makes a control only of a name it can answer for', () => {
-    const html = render()
-    expect(html).toContain('>Fastify</button></li>')
-    expect(html).toMatch(/aria-description="[^"]*Opt News[^"]*"[^>]*>Fastify</)
-    expect(html).toContain('>Docker</li>')
-    expect(html).not.toContain('Fastify</li>')
-    // one tab stop per layer; the arrows walk the rest
-    expect(html.match(/<button[^>]*tabindex="0"/gi)).toHaveLength(4)
+  it('says in both languages what each step holds up', () => {
+    for (const { craft } of [translations.pt, translations.en]) {
+      expect(Object.keys(craft.without)).toEqual(Object.keys(craft.steps))
+    }
   })
 
   it('groups new CMS technologies by their category and omits empty categories', () => {

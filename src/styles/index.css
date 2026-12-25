@@ -37,6 +37,7 @@
 
   --animate-marquee: marquee 28s linear infinite;
   --animate-scroll-cue: scroll-cue 2.4s var(--ease-in-out-quart) infinite;
+  --animate-switch-nudge: switch-nudge 450ms var(--ease-out-expo) 1.6s;
   --animate-rail-label: rail-label 0.7s var(--ease-out-expo) both;
   --animate-ledger-row: ledger-row 0.7s var(--ease-out-expo) both;
 
@@ -51,6 +52,10 @@
 
   /* The section name on the rail: slides along its own (vertical) baseline
      and sharpens as it lands. */
+  /* a switch hinting that it can be moved */
+  @keyframes switch-nudge {
+    40% { transform: translateX(-5px); }
+  }
   @keyframes rail-label {
     from {
       opacity: 0;
@@ -576,18 +581,9 @@ textarea {
   overflow: hidden;
 }
 
-/* The loom (fig. 02). A tool no thread on show passes through steps back. */
-.loom-word {
-  transition:
-    color 0.25s ease,
-    opacity 0.35s var(--ease-out-expo);
-}
-.loom-word[data-tone='far'] {
-  opacity: var(--dim);
-  color: var(--color-bone-dim);
-}
-.loom-word[data-tone='asked'] {
-  color: var(--color-ember);
+/* Fig. 02 draws wider than its frame; loose pieces fade before the edge. */
+.assembly-canvas {
+  mask-image: linear-gradient(transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
 }
 
 /* The letter's microphone, while it listens. */

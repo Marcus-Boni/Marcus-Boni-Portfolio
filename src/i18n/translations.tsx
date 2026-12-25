@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { Practice } from '@/data/practices'
+import type { Step } from '@/animations/assembly'
 import type { Timing, Topic } from '@/lib/letter'
 
 export type Locale = 'pt' | 'en'
@@ -101,16 +101,13 @@ export interface Translation {
   craft: {
     label: string
     statement: ReactNode
-    intro: string
-    seeProjects: string
-    /** How to read the figure, under it. */
+    /** Names the row of products for a screen reader. */
+    products: string
+    /** Who acts, and what they do. */
+    steps: Record<Step, [who: string, does: string]>
     hint: string
-    /** Leads into the practice or tool whose deliveries are on show. */
-    proof: string
-    /** Deliveries that used a tool and did not fit. */
-    more: (count: number) => string
-    groups: Record<Practice['group'], string>
-    figcaption: string
+    /** What happens with that step switched off. */
+    without: Record<Step, string>
     categories: { frontend: string; backend: string; data: string; ops: string }
   }
   contact: {
@@ -482,22 +479,32 @@ export const translations: Record<Locale, Translation> = {
       label: 'Ferramentas do ofício',
       statement: (
         <>
-          Ferramentas mudam. <em className="text-ember">Fundamentos</em> ficam.
+          Com IA, <br />
+          <em className="text-ember">sem atalho.</em>
         </>
       ),
+      products: 'Produtos',
+      steps: {
+        plan: ['Eu', 'decido'],
+        ai: ['A IA', 'escreve'],
+        test: ['O teste', 'prova'],
+        review: ['A IA', 'revisa'],
+        sign: ['Eu', 'assino'],
+      },
+      hint: 'Desligue uma etapa.',
+      without: {
+        plan: 'Sem decisão, a IA constrói a coisa errada.',
+        ai: 'Sem IA, seria peça por peça.',
+        test: 'Sem teste, o defeito passa.',
+        review: 'Sem revisão, nada se alinha.',
+        sign: 'Sem assinatura, não vai ao ar.',
+      },
       categories: {
         frontend: 'Interfaces',
         backend: 'Serviços & APIs',
         data: 'Dados',
         ops: 'Infraestrutura',
       },
-      intro: 'Seis práticas do meu trabalho, cada uma com os projetos em que foi usada.',
-      groups: { engineering: 'Fundamentos de engenharia', ai: 'Construção com IA' },
-      seeProjects: 'Ver nos projetos',
-      proof: 'Onde usei:',
-      more: (count: number) => `e mais ${count}`,
-      hint: 'Cada fio liga um projeto às ferramentas dele. Escolha uma prática ou uma ferramenta.',
-      figcaption: 'fig. 02',
     },
     contact: {
       label: 'Próximo capítulo',
@@ -900,22 +907,32 @@ export const translations: Record<Locale, Translation> = {
       label: 'Tools of the trade',
       statement: (
         <>
-          Tools change. <em className="text-ember">Fundamentals</em> stay.
+          With AI, <br />
+          <em className="text-ember">no shortcuts.</em>
         </>
       ),
+      products: 'Products',
+      steps: {
+        plan: ['I', 'decide'],
+        ai: ['AI', 'writes'],
+        test: ['Tests', 'prove'],
+        review: ['AI', 'reviews'],
+        sign: ['I', 'sign off'],
+      },
+      hint: 'Switch a step off.',
+      without: {
+        plan: 'With no decision, AI builds the wrong thing.',
+        ai: 'With no AI, it would be piece by piece.',
+        test: 'With no tests, the defect gets through.',
+        review: 'With no review, nothing lines up.',
+        sign: 'With no signature, it does not ship.',
+      },
       categories: {
         frontend: 'Interfaces',
         backend: 'Services & APIs',
         data: 'Data',
         ops: 'Infrastructure',
       },
-      intro: 'Six practices from my work, each with the projects where it was used.',
-      groups: { engineering: 'Engineering fundamentals', ai: 'Building with AI' },
-      seeProjects: 'See in projects',
-      proof: 'Where I used it:',
-      more: (count: number) => `and ${count} more`,
-      hint: 'Each thread links a project to its tools. Pick a practice or a tool.',
-      figcaption: 'fig. 02',
     },
     contact: {
       label: 'Next chapter',

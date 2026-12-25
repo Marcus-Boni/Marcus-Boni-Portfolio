@@ -108,17 +108,19 @@ pnpm test     # vitest run
    as cópias e o contraste AA de cada par. As páginas estáticas não têm script
    (teste em `tests/trust-pages.test.ts`), então seguem só o sistema.
 
-9. **A seção de ferramentas afirma coisas (fig. 02, o tear).** As seis práticas
-   vivem em `src/data/practices.ts`: cada prova aponta uma entrega (título do
-   projeto ou id da experiência) e o trecho do registro que a sustenta (`cites`,
-   conferido em `tests/practices.test.ts`). Entrega renomeada ou removida no
-   CMS some da prática, e prática sem prova some da página. Só as entregas da
-   prática escolhida viram fio; nunca desenhe todas. O fio só amarra nas
-   ferramentas que `stackThreads` acha no `stack` e no texto da entrega, e
-   nunca passa por trás de um nome que não usou (`tests/loom.test.ts`).
-   `src/animations/loom.ts` é carregado por `import()` e não pode importar
-   `@/animations/gsap` (armadilha 1). Entregas com `home: false` também
-   aparecem aqui.
+9. **A seção de ferramentas monta um produto (fig. 02).** Cinco números de 0 a 1
+   (`plan`, `ai`, `test`, `review`, `sign`) dizem o estado inteiro da cena, e
+   cada peça calcula a posição a partir deles no shader de
+   `src/animations/assembly.ts`: não há simulação. A abertura é ligar os cinco
+   em ordem; desligar uma etapa é o mesmo caminho de volta. Os tempos ficam em
+   `OPENING`, no componente `Assembly.tsx`. O motor é carregado por `import()` e
+   não pode importar `@/animations/gsap` (armadilha 1). Os produtos são os
+   projetos do CMS com `demo`, e as ferramentas acesas saem de `toolsIn`
+   (`src/lib/stack-tools.ts`), que lê o `stack` e a descrição do projeto. A
+   seção tem teto de palavras em `tests/stack-content.test.ts`: o pedido foi
+   mostrar em vez de escrever. Sem WebGL2 fica a capa parada. O CMS responde
+   com objetos novos: compare o filme do projeto (`sameFilm`), nunca o objeto,
+   ou a cena pronta se desmonta quando o conteúdo chega.
 
 10. **O contato é uma carta.** As opções vivem em
    `src/lib/letter.ts` e as frases delas em `t.contact`: opção nova pede texto
