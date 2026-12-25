@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { cutTiles, swapTiles } from '@/animations/assembly'
@@ -49,5 +50,12 @@ describe('cutting a product into pieces', () => {
     const tiles = cutTiles(new Float32Array(16), 4, 4, 500)
     expect(tiles.length).toBeLessThanOrEqual(16)
     expect(tiles.reduce((sum, { w, h }) => sum + w * h, 0)).toBeCloseTo(1)
+  })
+})
+
+describe('the film on the pieces', () => {
+  it('is not paced by requestVideoFrameCallback, which crashes the tab when the product changes', () => {
+    const source = readFileSync(new URL('../src/components/canvas/Assembly.tsx', import.meta.url), 'utf8')
+    expect(source).not.toMatch(/\.requestVideoFrameCallback\(/)
   })
 })

@@ -90,7 +90,7 @@ export function Assembly({ project, off, onReach }: AssemblyProps) {
     let wanted = latest.current.project
     let time = 0
     let held = 0
-    let fresh = true
+    let uploaded = -1
     let opening: gsap.core.Timeline | null = null
 
     const done: Progress = { plan: 0, ai: 0, test: 0, review: 0, sign: 0 }
@@ -104,9 +104,6 @@ export function Assembly({ project, off, onReach }: AssemblyProps) {
     const film = document.createElement('video')
     Object.assign(film, { crossOrigin: 'anonymous', muted: true, loop: true, playsInline: true, preload: 'auto' })
     const films = !reduced && !savesData()
-    const counts = 'requestVideoFrameCallback' in film
-    const onFrame = () => { fresh = true; film.requestVideoFrameCallback(onFrame) }
-    if (counts) film.requestVideoFrameCallback(onFrame)
 
     const tick = (_time: number, delta: number) => {
       // lagSmoothing is off (SmoothScroll), so a tab coming back reports one long frame
@@ -119,8 +116,11 @@ export function Assembly({ project, off, onReach }: AssemblyProps) {
       held = done.sign === 1 ? held + step : 0
       if (films && held > HOLD && film.readyState >= 2) {
         if (film.paused) void film.play().catch(() => {})
-        if (fresh || !counts) engine?.roll(film)
-        fresh = false
+        // its own clock paces the uploads; `requestVideoFrameCallback` would, but
+        // Chromium crashes the tab if the source changes with a callback pending
+        const moment = Math.floor(film.currentTime * 30)
+        if (moment !== uploaded) engine?.roll(film)
+        uploaded = moment
         look.rolling += (1 - look.rolling) * (1 - Math.exp(-step * 4))
       } else if (done.sign === 0) {
         look.rolling = 0
@@ -250,6 +250,7 @@ export function Assembly({ project, off, onReach }: AssemblyProps) {
       if (disposed || failed || !sameFilm(wanted, next)) return false
       engine?.load(image, pieces())
       look.rolling = 0
+      uploaded = -1
       if (films) film.src = next.demo.preview
       return true
     }
