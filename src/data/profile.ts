@@ -206,6 +206,24 @@ export const projects: Project[] = [
       duration: 22,
     },
   },
+  {
+    index: '09',
+    title: 'Agent Studio',
+    description: {
+      pt: 'Plugin gratuito e de código aberto que mostra cada subagente do Claude Code em um palco 3D ao vivo, com progresso real, alertas e resumo do trabalho. O site, em Astro e Three.js, encena um trabalho inteiro conforme a página rola.',
+      en: 'Free, open-source plugin that shows every Claude Code subagent on a live 3D stage, with real progress, alerts and a recap of the job. Its site, built with Astro and Three.js, plays out a whole job as the page scrolls.',
+    },
+    stack: ['TypeScript', 'Claude Code', 'React', 'Three.js', 'Astro'],
+    year: '2026',
+    url: 'https://github.com/Marcus-Boni/agent-studio',
+    liveUrl: 'https://agent-studio-plugin.pages.dev',
+    demo: {
+      video: '/demos/agent-studio-film.mp4',
+      preview: '/demos/agent-studio-preview.mp4',
+      poster: '/demos/agent-studio-poster.webp',
+      duration: 24,
+    },
+  },
 ]
 
 export const experience: Experience = {
