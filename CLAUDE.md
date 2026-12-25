@@ -59,6 +59,7 @@ pnpm test     # vitest run
    seções para o SplitType e os ScrollTriggers refazerem o trabalho. Qualquer
    coisa fora do `<main>` que observe seções (o `SectionRail`, por exemplo)
    precisa reagir a `locale`.
+   Quem devolve o leitor ao lugar em que estava é `src/lib/hold-place.ts`.
 4. **O fundo do hero imprime o próprio código.** O texto atrás do nome é
    `src/animations/codeField.ts` lido com `?raw`: o comentário de abertura do
    arquivo aparece na tela, então escreva-o para ser lido. Os glifos são
@@ -106,6 +107,30 @@ pnpm test     # vitest run
    `pnpm exec vitest run tests/kit.test.ts -u`); `tests/theme.test.ts` confere
    as cópias e o contraste AA de cada par. As páginas estáticas não têm script
    (teste em `tests/trust-pages.test.ts`), então seguem só o sistema.
+
+9. **A seção de ferramentas monta um produto (fig. 02).** Cinco números de 0 a 1
+   (`plan`, `ai`, `test`, `review`, `sign`) dizem o estado inteiro da cena, e
+   cada peça calcula a posição a partir deles no shader de
+   `src/animations/assembly.ts`: não há simulação. A abertura é ligar os cinco
+   em ordem; desligar uma etapa é o mesmo caminho de volta. Os tempos ficam em
+   `OPENING`, no componente `Assembly.tsx`. O motor é carregado por `import()` e
+   não pode importar `@/animations/gsap` (armadilha 1). Os produtos são os
+   projetos do CMS com `demo`, e as ferramentas acesas saem de `toolsIn`
+   (`src/lib/stack-tools.ts`), que lê o `stack` e a descrição do projeto. A
+   seção tem teto de palavras em `tests/stack-content.test.ts`: o pedido foi
+   mostrar em vez de escrever. Sem WebGL2 fica a capa parada. O CMS responde
+   com objetos novos: compare o filme do projeto (`sameFilm`), nunca o objeto,
+   ou a cena pronta se desmonta quando o conteúdo chega.
+
+10. **O contato é uma carta.** As opções vivem em
+   `src/lib/letter.ts` e as frases delas em `t.contact`: opção nova pede texto
+   nos dois idiomas. A mensagem enviada é só a composição dessas frases com a
+   nota, então o esquema de `messages` e o `firestore.rules` não mudam.
+   **O servidor de desenvolvimento grava no Firestore de produção:** enviar o
+   formulário em localhost põe uma mensagem real no `/admin`. Para testar o
+   envio, troque `src/lib/messages.ts` por um simulador num plugin do Vite e
+   confira que ele foi servido antes de clicar. O texto que muda sozinho usa
+   `Written`, nunca SplitType, que briga com a atualização do React.
 
 ## Diário em desenvolvimento
 

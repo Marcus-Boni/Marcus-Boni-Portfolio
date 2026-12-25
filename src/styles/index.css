@@ -37,6 +37,7 @@
 
   --animate-marquee: marquee 28s linear infinite;
   --animate-scroll-cue: scroll-cue 2.4s var(--ease-in-out-quart) infinite;
+  --animate-switch-nudge: switch-nudge 450ms var(--ease-out-expo) 1.6s;
   --animate-rail-label: rail-label 0.7s var(--ease-out-expo) both;
   --animate-ledger-row: ledger-row 0.7s var(--ease-out-expo) both;
 
@@ -51,6 +52,10 @@
 
   /* The section name on the rail: slides along its own (vertical) baseline
      and sharpens as it lands. */
+  /* a switch hinting that it can be moved */
+  @keyframes switch-nudge {
+    40% { transform: translateX(-5px); }
+  }
   @keyframes rail-label {
     from {
       opacity: 0;
@@ -569,9 +574,31 @@ textarea {
   animation-delay: calc(var(--row, 0) * 45ms);
 }
 
-/* SplitType line masking */
-.split-line-mask .line {
+/* SplitType line masking, where characters rise inside their line. A line that
+   moves whole masks nothing: clipping it only shears the tail off a g, because
+   display leading is tighter than the type. */
+.split-line-mask .line:has(.char) {
   overflow: hidden;
+}
+
+/* Fig. 02 draws wider than its frame; loose pieces fade before the edge. */
+.assembly-canvas {
+  mask-image: linear-gradient(transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+}
+
+/* The letter's microphone, while it listens. */
+.voice-bar {
+  animation: voice-bar 0.9s ease-in-out infinite alternate;
+}
+@keyframes voice-bar {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-bar {
+    animation: none;
+  }
 }
 
 /* Experience ledger — scroll spotlight. The class is added by the GSAP

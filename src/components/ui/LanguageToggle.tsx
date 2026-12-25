@@ -1,5 +1,8 @@
+import { flushSync } from 'react-dom'
+
 import { useLanguage } from '@/i18n/LanguageContext'
 import type { Locale } from '@/i18n/translations'
+import { holdPlace } from '@/lib/hold-place'
 import { transitionLocale } from '@/lib/locale-transition'
 import { cn } from '@/lib/utils'
 
@@ -36,7 +39,11 @@ export function LanguageToggle({
       return
     }
     if (option === active) return
-    transitionLocale(option, () => setLocale(option))
+    transitionLocale(option, () => {
+      const putBack = holdPlace()
+      flushSync(() => setLocale(option))
+      putBack()
+    })
   }
 
   return (

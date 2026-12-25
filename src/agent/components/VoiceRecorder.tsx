@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLanguage } from '@/i18n/LanguageContext'
+import { getSpeechRecognition, type Recognition } from '@/lib/speech'
 
 import { IconArrowUp, IconClose } from './icons'
 
@@ -26,39 +27,6 @@ const STILL_LEVELS = BAR_IDS.map(
 const EDGE_MASK =
   'linear-gradient(to right, transparent, black 14%, black 88%, transparent)'
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
-
-interface SpeechRecognitionAlternativeLike {
-  transcript: string
-}
-
-interface SpeechRecognitionResultLike {
-  isFinal: boolean
-  0: SpeechRecognitionAlternativeLike
-}
-
-interface SpeechRecognitionEventLike {
-  results: ArrayLike<SpeechRecognitionResultLike>
-}
-
-interface SpeechRecognitionLike {
-  lang: string
-  continuous: boolean
-  interimResults: boolean
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null
-  onerror: (() => void) | null
-  onend: (() => void) | null
-  start(): void
-  stop(): void
-}
-
-function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
-  if (typeof window === 'undefined') return null
-  const w = window as unknown as {
-    SpeechRecognition?: new () => SpeechRecognitionLike
-    webkitSpeechRecognition?: new () => SpeechRecognitionLike
-  }
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
-}
 
 function createVoiceSimulator() {
   let speaking = true
@@ -94,16 +62,16 @@ export function VoiceRecorder({
   const reduced = usePrefersReducedMotion()
   const [seconds, setSeconds] = useState(0)
   const [transcript, setTranscript] = useState('')
-  const [unsupported, setUnsupported] = useState(() => !getSpeechRecognitionCtor())
+  const [unsupported, setUnsupported] = useState(() => !getSpeechRecognition())
 
   const rowRef = useRef<HTMLDivElement>(null)
   const barRefs = useRef<(HTMLSpanElement | null)[]>([])
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
+  const recognitionRef = useRef<Recognition | null>(null)
   const transcriptRef = useRef('')
 
   // Start Web Speech API recognition if available
   useEffect(() => {
-    const Ctor = getSpeechRecognitionCtor()
+    const Ctor = getSpeechRecognition()
     if (!Ctor) return
     const recognition = new Ctor()
     recognition.lang = locale === 'pt' ? 'pt-BR' : 'en-US'

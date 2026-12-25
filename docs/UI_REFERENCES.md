@@ -27,7 +27,7 @@ a página de cada componente antes de usar, porque nomes e licenças mudam.
 ## Padrões já portados
 
 Nenhum destes foi instalado: cada um é uma implementação própria, com GSAP,
-Lenis e Canvas 2D, do padrão que as bibliotecas demonstram.
+Lenis, Canvas 2D e WebGL2, do padrão que as bibliotecas demonstram.
 
 | Onde | Padrão de referência | Implementação |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Lenis e Canvas 2D, do padrão que as bibliotecas demonstram.
 | Textura das margens | Dot Grid (React Bits, fundos), com fragmentos do próprio código no lugar dos pontos | `src/components/layout/CodeTooth.tsx`, utilitário `code-tooth` |
 | Letreiros da home | Scroll Velocity (React Bits), Velocity Scroll (Componentry) | `src/components/ui/Marquee.tsx` |
 | Frase do Sobre | Scroll Reveal (React Bits), Text Scroll animation (Skiper `skiper31`) | `useScrollReveal({ mode: 'ink' })` |
-| Ferramentas, fig. 02 | Layered Stack (Componentry), Svg follow scroll (Skiper `skiper19`) | `src/components/sections/Stack.tsx` |
+| Ferramentas, fig. 02 (a montagem) | Pixel Transition (React Bits), Scroll Choreography (Componentry): a imagem que se desfaz em peças | `Assembly`, `src/animations/assembly.ts`, WebGL2 próprio |
 | Leitura de posição em Projetos | Scroll progress 001 (Skiper `skiper89`) | `src/components/sections/Work.tsx` |
 | Números do Diário | Count Up (React Bits), Animated number (Skiper `skiper37`) | `CountUp` em `src/blog/pages/BlogIndex.tsx` |
 | Pranchas dos registros | Topography (React Bits, fundos) | `src/blog/lib/plate.ts`, `PostPlate` |

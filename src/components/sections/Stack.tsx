@@ -1,350 +1,144 @@
-import type { CSSProperties, ReactNode } from 'react'
-import { useLenis } from 'lenis/react'
+import { useMemo, useState } from 'react'
 
+import type { Step } from '@/animations/assembly'
 import { useSiteContent } from '@/content/SiteContentContext'
 import type { TechItem } from '@/data/profile'
-import { gsap, ScrollTrigger } from '@/animations/gsap'
-import { useGsapScope } from '@/hooks/useScrollReveal'
 import { useLanguage } from '@/i18n/LanguageContext'
+import { toolsIn } from '@/lib/stack-tools'
 import { cn } from '@/lib/utils'
+import type { DemoProject } from '@/lib/work-layout'
+import { Assembly } from '@/components/canvas/Assembly'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 
-type Category = TechItem['category']
-
-const categories: Category[] = ['frontend', 'backend', 'data', 'ops']
-
-/** Travel speed of the signal along the axis, in px/s. */
-const PULSE_SPEED = 230
+const categories: TechItem['category'][] = ['frontend', 'backend', 'data', 'ops']
+const steps: Step[] = ['plan', 'ai', 'test', 'review', 'sign']
 
 /**
- * One drawing per layer, authored flat on a 100×100 square and projected onto
- * the plane by a single isometric matrix — so every glyph stays exact
- * geometry: a screen layout, a service graph, a table, a grid of containers.
- */
-const glyphs: Record<Category, ReactNode> = {
-  frontend: (
-    <>
-      <rect x="14" y="14" width="72" height="72" />
-      <path d="M14 30H86M38 30V86M46 66H78M46 76H66" />
-      <rect x="46" y="40" width="32" height="16" />
-    </>
-  ),
-  backend: (
-    <>
-      <path d="M50 50 23 25M50 50 77 27M50 50 27 76M50 50 75 73" />
-      <circle cx="50" cy="50" r="9" className="fill-ink-soft" />
-      <circle cx="23" cy="25" r="6" className="fill-ink-soft" />
-      <circle cx="77" cy="27" r="6" className="fill-ink-soft" />
-      <circle cx="27" cy="76" r="6" className="fill-ink-soft" />
-      <circle cx="75" cy="73" r="6" className="fill-ink-soft" />
-    </>
-  ),
-  data: (
-    <>
-      <rect x="14" y="16" width="72" height="17" fill="currentColor" fillOpacity="0.18" stroke="none" />
-      <rect x="14" y="16" width="72" height="68" />
-      <path d="M14 33H86M14 50H86M14 67H86M38 16V84M62 16V84" />
-    </>
-  ),
-  ops: (
-    <>
-      {[14, 40, 66].flatMap((x) =>
-        [14, 40, 66].map((y) => (
-          <rect key={`${x}-${y}`} x={x} y={y} width="20" height="20"
-            fill={x === y ? 'currentColor' : 'none'} fillOpacity="0.18" />
-        )),
-      )}
-    </>
-  ),
-}
-
-const FACE = 'M120 25 220 75 120 125 20 75Z'
-
-/** A single slab of the stack: top face, two side faces, and its drawing. */
-function Plane({ category }: { category: Category }) {
-  return (
-    <svg viewBox="0 0 240 150" aria-hidden="true" focusable="false"
-      className="block h-auto w-full overflow-visible transition-transform duration-700 ease-out-expo group-hover:-translate-y-2">
-      <path d="M20 75 120 125V133L20 83Z"
-        className="fill-ink stroke-line transition-colors duration-500 group-hover:stroke-ember/50" />
-      <path d="M220 75 120 125V133L220 83Z"
-        className="fill-[color-mix(in_srgb,var(--color-ink)_72%,black)] stroke-line transition-colors duration-500 group-hover:stroke-ember/50" />
-      <path d={FACE}
-        className="fill-ink-soft stroke-bone-dim/45 transition-colors duration-500 group-hover:fill-[color-mix(in_srgb,var(--color-ember)_14%,var(--color-ink-soft))] group-hover:stroke-ember" />
-      <g transform="matrix(1 0.5 -1 0.5 120 25)" fill="none" stroke="currentColor"
-        strokeWidth="1" vectorEffect="non-scaling-stroke"
-        className="text-smoke transition-colors duration-500 group-hover:text-ember max-sm:opacity-0 [&>*]:[vector-effect:non-scaling-stroke]">
-        {glyphs[category]}
-      </g>
-      {/* lit by the signal as it crosses this layer */}
-      <path data-flash d={FACE} opacity="0"
-        className="fill-ember/15 stroke-ember" />
-      <path data-ripple d={FACE} opacity="0" fill="none" className="stroke-ember" />
-      <circle cx="120" cy="75" r="2.5" className="fill-ember" />
-    </svg>
-  )
-}
-
-/**
- * The stack drawn as what the word means: four layers in an exploded
- * isometric view, each called out to the tools that live on it. The layers
- * start as one slab and pull apart with the scroll; a signal then travels the
- * axis from interface to infrastructure, lighting each layer it crosses.
- * Every technology is plain text beside its layer — the figure adds the
- * picture, never hides the list.
+ * How the work is done, shown instead of told (fig. 02). A published product
+ * arrives in pieces and five steps put it together: a person decides, AI
+ * writes, tests prove, AI reviews, a person signs. Each step is a switch, and
+ * switching one off shows what it was holding up. `Assembly` draws it.
+ *
+ * The products are the ones with a film in the CMS, and the tools under them
+ * are every published one, with those the product on screen names in full ink.
  */
 export function Stack() {
   const { t } = useLanguage()
-  const lenis = useLenis()
-  const { content } = useSiteContent()
+  const { content: { projects, techStack } } = useSiteContent()
+
+  const products = useMemo(() => projects
+    .filter((entry): entry is DemoProject => Boolean(entry.demo))
+    .map((entry) => ({
+      entry, tools: new Set(toolsIn(entry.stack, Object.values(entry.description).join(' '), techStack)),
+    })), [projects, techStack])
+  const [chosen, setChosen] = useState<string | null>(null)
+  const [off, setOff] = useState<Step | null>(null)
+  /** Steps the opening has reached; all five when it is not playing. */
+  const [reached, setReached] = useState(steps.length)
+
+  // it opens on the product that names the most tools
+  const product = products.find(({ entry }) => entry.title === chosen)
+    ?? products.reduce<(typeof products)[number] | undefined>(
+      (most, next) => (most && most.tools.size >= next.tools.size ? most : next), undefined)
   const groups = categories.map((category) => ({
     category,
-    technologies: content.techStack.filter((tech) => tech.category === category),
+    technologies: techStack.filter((tech) => tech.category === category),
   })).filter((group) => group.technologies.length > 0)
-  // The lists set one size for the whole figure, chosen by the fullest layer:
-  // a long list tightens every layer rather than making one look louder.
-  const dense = groups.some((group) => group.technologies.length > 5)
 
-  const scopeRef = useGsapScope<HTMLElement>(({ root }) => {
-    const figure = root.querySelector<HTMLElement>('[data-figure]')
-    const layers = gsap.utils.toArray<HTMLElement>('[data-layer]', root)
-    if (!figure || layers.length === 0) return
-    const planes = layers.map((layer) => layer.querySelector<HTMLElement>('[data-plane]'))
-    const mid = (layers.length - 1) / 2
+  /** Set by the opening, until the reader has used a switch: one of them is touched as a hint. */
+  const [nudges, setNudges] = useState(false)
 
-    // How far each plane sits from the figure's centre: the collapsed slab.
-    const collapsed = (index: number) => {
-      const box = figure.getBoundingClientRect()
-      const row = layers[index].getBoundingClientRect()
-      return box.top + box.height / 2 - (row.top + row.height / 2) + (index - mid) * 9
-    }
-
-    gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: figure,
-        // keyed to the figure's centre, where the collapsed slab sits, so the
-        // separation plays inside the viewport instead of below the fold
-        start: 'center 96%',
-        end: 'center 46%',
-        scrub: 0.7,
-        invalidateOnRefresh: true,
-      },
-    })
-      .fromTo(planes, { y: (index: number) => collapsed(index) },
-        { y: 0, duration: 1, ease: 'power2.out' }, 0)
-      .fromTo(root.querySelectorAll('[data-leader]'), { scaleX: 0 },
-        { scaleX: 1, duration: 0.4, stagger: 0.05 }, 0.5)
-      .fromTo(root.querySelectorAll('[data-axis]'), { opacity: 0 },
-        { opacity: 1, duration: 0.3 }, 0.7)
-
-    gsap.from(root.querySelectorAll('[data-layer-copy]'), {
-      opacity: 0,
-      x: 20,
-      stagger: 0.09,
-      duration: 0.9,
-      scrollTrigger: { trigger: figure, start: 'top 82%', once: true },
-    })
-
-    // The signal: one dot handed from segment to segment down the axis.
-    gsap.set(root.querySelectorAll('[data-seg] > span'), { autoAlpha: 1, y: -10 })
-    let pulse: gsap.core.Timeline | null = null
-    let inView = false
-    const buildPulse = () => {
-      pulse?.kill()
-      const timeline = gsap.timeline({
-        repeat: -1,
-        repeatDelay: 1.6,
-        paused: !inView,
-        defaults: { ease: 'none' },
-      })
-      let at = 0
-      for (const layer of layers) {
-        const [segIn, segOut] = layer.querySelectorAll<HTMLElement>('[data-seg]')
-        const plane = layer.querySelector<HTMLElement>('[data-plane]')
-        if (!segIn || !segOut || !plane) continue
-        const inLength = segIn.offsetHeight
-        const outLength = segOut.offsetHeight
-        const through = plane.offsetHeight * 0.4
-
-        timeline.fromTo(segIn.firstElementChild, { y: -10 },
-          { y: inLength, duration: (inLength + 10) / PULSE_SPEED }, at)
-        at += (inLength + 10) / PULSE_SPEED
-        timeline
-          .fromTo(layer.querySelector('[data-flash]'), { opacity: 0.95 },
-            { opacity: 0, duration: 1, ease: 'power2.out', immediateRender: false }, at)
-          .fromTo(layer.querySelector('[data-ripple]'), { scale: 1, opacity: 0.8 },
-            { scale: 1.32, opacity: 0, duration: 1.2, ease: 'power2.out',
-              transformOrigin: '50% 50%', immediateRender: false }, at)
-        at += through / PULSE_SPEED
-        timeline.fromTo(segOut.firstElementChild, { y: -10 },
-          { y: outLength, duration: (outLength + 10) / PULSE_SPEED }, at)
-        at += (outLength + 10) / PULSE_SPEED
-      }
-      pulse = timeline
-    }
-
-    const watcher = ScrollTrigger.create({
-      trigger: figure,
-      start: 'top bottom',
-      end: 'bottom top',
-      onRefresh: buildPulse,
-      onToggle: (self) => {
-        inView = self.isActive
-        if (inView) pulse?.play()
-        else pulse?.pause()
-      },
-    })
-    inView = watcher.isActive
-    buildPulse()
-
-    // Depth: upper layers drift further with the pointer than lower ones.
-    const fine = window.matchMedia('(pointer: fine)').matches
-    const drift = fine
-      ? layers.map((layer, index) => {
-          const target = layer.querySelector<HTMLElement>('[data-drift]')
-          const depth = 5 + (layers.length - 1 - index) * 3
-          return {
-            depth,
-            x: gsap.quickTo(target, 'x', { duration: 1.1, ease: 'power3.out' }),
-            y: gsap.quickTo(target, 'y', { duration: 1.1, ease: 'power3.out' }),
-          }
-        })
-      : []
-    const onMove = (event: PointerEvent) => {
-      const box = figure.getBoundingClientRect()
-      const relX = (event.clientX - box.left) / box.width - 0.5
-      const relY = (event.clientY - box.top) / box.height - 0.5
-      for (const layer of drift) {
-        layer.x(relX * layer.depth * 2)
-        layer.y(relY * layer.depth)
-      }
-    }
-    const onLeave = () => {
-      for (const layer of drift) {
-        layer.x(0)
-        layer.y(0)
-      }
-    }
-    if (fine) {
-      figure.addEventListener('pointermove', onMove)
-      figure.addEventListener('pointerleave', onLeave)
-    }
-
-    return () => {
-      pulse?.kill()
-      figure.removeEventListener('pointermove', onMove)
-      figure.removeEventListener('pointerleave', onLeave)
-    }
-  }, [groups.length])
+  const onReach = (count: number) => {
+    setReached(count)
+    if (count === 0) setNudges(true)
+  }
 
   return (
     <section
       id="craft"
-      ref={scopeRef}
-      className="px-5 py-24 md:px-8 md:py-32 lg:pl-24"
+      className="relative overflow-x-clip px-5 py-24 md:px-8 lg:pt-12 lg:pb-14 lg:pl-24"
       aria-label={t.craft.label}
     >
       <SectionHeading number="05" label={t.craft.label} />
 
-      <div className="mt-12 grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:sticky lg:top-28 lg:col-span-4">
-          <h2 className="max-w-lg font-display text-[clamp(2rem,3.4vw,3.75rem)] leading-[1.12] text-balance">
+      {product && (
+        <div data-assembly className="relative mt-10 lg:mt-8 lg:grid lg:[@media(height<760px)]:mt-4 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-x-14 xl:grid-cols-[23rem_minmax(0,1fr)] xl:gap-x-20 xl:pr-14">
+          <div data-assembly-canvas aria-hidden="true"
+            className="assembly-canvas pointer-events-none absolute -inset-x-5 -inset-y-14 md:-inset-x-8 lg:-left-24" />
+
+          <h2 data-assembly-quiet className="relative font-display text-[clamp(3rem,5.4vw,5.5rem)] leading-[0.98] lg:self-end">
             {t.craft.statement}
           </h2>
-          <p className="mt-6 max-w-sm text-sm leading-relaxed text-bone-dim md:text-base">
-            {t.craft.intro}
-          </p>
-          <a href="#work"
-            onClick={(event) => {
-              const target = document.getElementById('work')
-              if (!target || !lenis) return
-              // A pinned section's position changes during its horizontal
-              // journey; its spacer retains the actual start of the section.
-              event.preventDefault()
-              event.stopPropagation()
-              lenis.scrollTo(target.closest<HTMLElement>('.pin-spacer') ?? target,
-                { duration: 1.6 })
-            }}
-            className="group/link mt-8 inline-flex min-h-11 w-fit items-center gap-3 font-mono text-[11px] tracking-[0.18em] text-bone uppercase transition-colors hover:text-ember focus-visible:text-ember">
-            <span className="h-px w-8 bg-current transition-[width] duration-500 ease-out-expo group-hover/link:w-14" />
-            {t.craft.seeProjects}
-          </a>
-        </div>
 
-        <div className="lg:col-span-8">
-          <div data-figure
-            className="relative [--plane-w:5.25rem] sm:[--plane-w:9.5rem] lg:[--plane-w:11.5rem] xl:[--plane-w:15rem] 2xl:[--plane-w:17rem]">
-            {groups.map(({ category, technologies }, index) => (
-              <section key={category} data-layer
-                aria-labelledby={`craft-${category}`}
-                style={{ zIndex: groups.length - index } as CSSProperties}
-                className="group relative grid min-h-[calc(var(--plane-w)*0.56)] grid-cols-[var(--plane-w)_minmax(0,1fr)] items-center">
-                <div className="relative self-stretch">
-                  {index === 0 && (
-                    <span data-axis aria-hidden="true"
-                      className="absolute top-0 left-1/2 h-px w-3 -translate-x-1/2 bg-smoke" />
-                  )}
-                  {index === groups.length - 1 && (
-                    <span data-axis aria-hidden="true"
-                      className="absolute bottom-0 left-1/2 size-[7px] -translate-x-1/2 translate-y-1/2 rounded-full border border-smoke bg-ink" />
-                  )}
-                  {/* axis into the layer: from the row's edge to the plane's centre */}
-                  <span data-axis data-seg aria-hidden="true"
-                    className="absolute top-0 left-1/2 z-10 h-1/2 w-px overflow-hidden bg-line">
-                    <span className="invisible absolute -left-[2.5px] top-0 block h-2.5 w-1.5 rounded-full bg-ember" />
-                  </span>
-                  {/* axis out of the layer: from under the slab to the row's edge */}
-                  <span data-axis data-seg aria-hidden="true"
-                    className="absolute bottom-0 left-1/2 top-[calc(50%+var(--plane-w)*0.243)] w-px overflow-hidden bg-line">
-                    <span className="invisible absolute -left-[2.5px] top-0 block h-2.5 w-1.5 rounded-full bg-ember" />
-                  </span>
-                  <div data-plane className="absolute inset-x-0 top-1/2 -translate-y-1/2">
-                    <div data-drift>
-                      <Plane category={category} />
-                    </div>
-                  </div>
-                </div>
+          <div className="relative mt-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-end">
+            <Assembly project={product.entry} off={off} onReach={onReach} />
+          </div>
 
-                <div className="relative py-3.5 pl-5 sm:pl-12 lg:pl-14">
-                  {/* callout: from the plane's right corner to the bracket */}
-                  <span data-leader aria-hidden="true"
-                    className="absolute top-1/2 left-[calc(var(--plane-w)*-0.083)] h-px w-[calc(var(--plane-w)*0.083+1rem)] origin-left bg-line transition-colors duration-500 group-hover:bg-ember sm:w-[calc(var(--plane-w)*0.083+2rem)]" />
-                  <div data-layer-copy
-                    className="border-l border-line pl-4 transition-colors duration-500 group-hover:border-ember sm:pl-6">
-                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                      <span aria-hidden="true"
-                        className="font-mono text-[10px] tracking-[0.2em] text-ember">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <h3 id={`craft-${category}`}
-                        className="text-lg font-semibold text-bone md:text-xl">
-                        {t.craft.categories[category]}
-                      </h3>
-                      <p className="basis-full text-sm leading-snug text-bone-dim">
-                        {t.craft.descriptions[category]}
-                      </p>
-                    </div>
-                    <ul role="list"
+          <div data-assembly-quiet className="relative mt-6 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-7 lg:self-start">
+            <ul data-assembly-steps role="list" className="border-t border-line">
+              {steps.map((step, index) => {
+                // off by the reader, not reached by the opening yet, or a signature over a fault
+                const on = off !== step && index < reached && !(step === 'sign' && off)
+                const [who, does] = t.craft.steps[step]
+                return (
+                  <li key={step} className="border-b border-line">
+                    <button type="button" role="switch" aria-checked={on}
+                      onClick={() => { setOff(on ? step : null); setNudges(false) }}
                       className={cn(
-                        "mt-2.5 flex flex-wrap gap-y-0.5 leading-snug font-medium text-bone [&>li:not(:last-child)]:after:font-normal [&>li:not(:last-child)]:after:text-smoke [&>li:not(:last-child)]:after:content-['/']",
-                        dense
-                          ? 'gap-x-2.5 text-[0.9375rem] sm:gap-x-3.5 md:text-base [&>li:not(:last-child)]:after:ml-2.5 sm:[&>li:not(:last-child)]:after:ml-3.5'
-                          : 'gap-x-3 text-[1.0625rem] sm:gap-x-5 md:text-lg [&>li:not(:last-child)]:after:ml-3 sm:[&>li:not(:last-child)]:after:ml-5',
+                        'group/step flex min-h-12 w-full cursor-pointer items-center justify-between text-left text-xl transition-[color,opacity] duration-300 hover:text-ember',
+                        off === step ? 'text-ember' : 'text-bone',
+                        !on && off !== step && 'opacity-(--dim) hover:opacity-100',
                       )}>
-                      {technologies.map((tech) => (
-                        <li key={tech.id ?? tech.name}>{tech.name}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </section>
-            ))}
-            <p className="mt-6 font-mono text-[10px] tracking-[0.25em] text-ember uppercase">
-              {t.craft.figcaption}
+                      <span>
+                        <em className="mr-[0.05em] font-display text-[1.4em] leading-none">{who}</em>
+                        {' '}{does}
+                      </span>
+                      <span aria-hidden="true" className={cn(
+                        'h-4 w-8 border border-current p-0.5 *:block *:size-2.5 *:border *:border-current *:transition-[translate,background-color] *:duration-300 *:ease-out-expo',
+                        on && '*:translate-x-4 *:bg-current',
+                        nudges && step === 'test' && reached === steps.length && 'motion-safe:*:animate-switch-nudge',
+                      )}><span /></span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            <p aria-live="polite" className={cn(
+              'mt-4 min-h-6 text-sm transition-opacity duration-300',
+              off ? 'text-ember' : 'text-bone-dim', !off && reached < steps.length && 'opacity-0',
+            )}>
+              {off ? t.craft.without[off] : t.craft.hint}
             </p>
           </div>
+
+          <div data-assembly-quiet role="group" aria-label={t.craft.products}
+            className="relative mt-6 flex flex-wrap gap-x-6 lg:col-start-2 lg:row-start-3 lg:mt-3 lg:self-start">
+            {products.map(({ entry: { title } }) => (
+              <button key={title} type="button" aria-pressed={title === product.entry.title}
+                onClick={() => { setChosen(title); setOff(null) }}
+                className={cn(
+                  'min-h-11 cursor-pointer text-sm transition-colors hover:text-ember',
+                  title === product.entry.title ? 'text-bone underline decoration-ember underline-offset-8' : 'text-bone-dim',
+                )}>{title}</button>
+            ))}
+          </div>
         </div>
+      )}
+
+      <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:mt-8 lg:[@media(height<760px)]:mt-4 lg:grid-cols-4 xl:pr-14">
+        {groups.map(({ category, technologies }) => (
+          <section key={category} aria-labelledby={`craft-${category}`} className="border-t border-line pt-3">
+            <h3 id={`craft-${category}`} className="font-mono text-[11px] tracking-[0.18em] text-bone-dim uppercase">
+              {t.craft.categories[category]}
+            </h3>
+            <ul role="list" className="mt-2 flex flex-wrap gap-x-3.5">
+              {technologies.map(({ id, name }) => (
+                <li key={id ?? name} data-used={product?.tools.has(name) || undefined}
+                  className="text-[0.9375rem] leading-6 font-medium whitespace-nowrap text-bone-dim transition-[color,opacity] duration-500 not-data-used:opacity-(--dim) data-used:text-bone">{name}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
     </section>
   )
