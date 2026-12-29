@@ -33,7 +33,7 @@ describe('Work curated demos & home visibility', () => {
     const shown = defaultProjects.filter((p) => p.home !== false)
     const hidden = defaultProjects.filter((p) => p.home === false)
 
-    expect(shown).toHaveLength(6)
+    expect(shown).toHaveLength(7)
     expect(hidden).toHaveLength(3)
 
     for (const project of shown) {
@@ -78,11 +78,14 @@ describe('mergeContent legacy Firestore hydration', () => {
     const isper = merged.projects.find((p) => p.title === 'ISPer')
     const copilot = merged.projects.find((p) => p.title === 'Meeting Copilot')
     const sitio = merged.projects.find((p) => p.title === 'Sítio Recanto dos Amigos')
+    const faxina = merged.projects.find((p) => p.title === 'Faxina')
 
     expect(isper?.demo?.video).toBe('/demos/isper-film.mp4')
     expect(copilot?.home).toBe(false)
     expect(sitio?.demo?.video).toBe('/demos/sitio-recanto-film.mp4')
     expect(sitio?.liveUrl).toBe('https://sitiorecantodosamigos.com.br')
+    expect(faxina?.demo?.video).toBe('/demos/faxina-film.mp4')
+    expect(faxina?.liveUrl).toBe('https://marcus-boni.github.io/faxina-site/')
 
     // Firestore setDoc rejects undefined properties; verify none are present.
     for (const project of merged.projects) {

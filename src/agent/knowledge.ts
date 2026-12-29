@@ -349,6 +349,7 @@ export const TECH_ONTOLOGY: Record<string, readonly string[]> = {
   'Node.js': ['node', 'nodejs', 'node.js', 'express', 'backend', 'back-end', 'back end', 'api', 'apis', 'rest'],
   Rust: ['rust', 'cargo', 'crate', 'crates', 'nativo', 'native', 'systems', 'sistemas locais', 'desktop', 'whisper', 'whisper.cpp', 'cuda'],
   Tauri: ['tauri', 'tauri 2', 'tauri2', 'desktop', 'windows'],
+  Rune: ['rune', 'rune-kit', 'desktop', 'windows', 'rust ui', 'faxina'],
   MCP: ['mcp', 'model context protocol', 'tool calling', 'tools', 'agentes', 'agent', 'agents', 'ia', 'ai'],
   PostgreSQL: ['postgresql', 'postgres', 'pg', 'psql', 'relacional', 'relational', 'banco de dados', 'database', 'sql'],
   'SQL Server': ['sql server', 'mssql', 't-sql', 'tsql', 'microsoft sql'],
@@ -390,7 +391,7 @@ export const DOMAIN_ONTOLOGY: Record<string, readonly string[]> = {
   'Industry & Environment': ['industria', 'indústria', 'industry', 'producao', 'produção', 'meio ambiente', 'environment', 'pwa', 'hidrauvit', 'marca ambiental', 'construcao', 'construção', 'construction', 'pre-moldados', 'pré-moldados', 'concreto', 'pcp', 'mrp', 'cidade engenharia', 'aluminio', 'alumínio'],
   'Real Estate & Finance': ['imobiliario', 'imobiliário', 'real estate', 'financeiro', 'financial', 'kpi', 'parcelamento', 'pagamento', 'payment', 'galwan'],
   'Retail, Events & Distribution': ['varejo', 'retail', 'shopping', 'lojista', 'lojistas', 'eventos', 'events', 'distribuicao', 'distribuição', 'distribution', 'cotacao', 'cotação', 'cotacoes', 'cotações', 'quotes'],
-  'Desktop & Local Systems': ['desktop', 'offline', 'voz', 'voice', 'ditado', 'dictation', 'transcricao', 'transcrição', 'transcription', 'teams', 'windows', 'isper'],
+  'Desktop & Local Systems': ['desktop', 'offline', 'voz', 'voice', 'ditado', 'dictation', 'transcricao', 'transcrição', 'transcription', 'teams', 'windows', 'isper', 'faxina', 'rune', 'disk cleaner', 'limpador de disco', 'ntfs'],
 }
 
 /**

@@ -112,6 +112,7 @@ products.
 | [Opt News](https://github.com/Marcus-Boni/Opt-news) | 2026 | TypeScript, React, Fastify, PostgreSQL, AI | Internal tech-intelligence platform that collects official and press sources, summarizes them in Portuguese with AI clearly labelled as AI, and links each story to the team discussion and learning it sparked, with end-to-end provenance. |
 | [Sítio Recanto dos Amigos](https://github.com/Marcus-Boni/Sitio-Recanto-dos-Amigos) | 2026 | Astro, React, Tailwind CSS, GSAP, Netlify | Rental site in Astro, React, Tailwind v4 and GSAP/Lenis walking through a day from morning to night, with an interactive SVG map, accessible gallery and agent-ready delivery (llms.txt, JSON-LD and Markdown). Live at https://sitiorecantodosamigos.com.br. |
 | [Agent Studio](https://github.com/Marcus-Boni/agent-studio) | 2026 | TypeScript, Claude Code, React, Three.js, Astro | Free, open-source plugin that shows every Claude Code subagent on a live 3D stage, with real progress, alerts and a recap of the job. Its site, built with Astro and Three.js, plays out a whole job as the page scrolls. Live at https://agent-studio-plugin.pages.dev. |
+| [Faxina](https://github.com/Marcus-Boni/faxina) | 2026 | Rust, Rune, Astro, React, Three.js | Native, open-source Windows disk cleaner built with Rust and Rune — finds dev caches, previews every exact path and command first, and deletes only on confirmation. Its Astro and Three.js site turns the drive into a 3D scene. Live at https://marcus-boni.github.io/faxina-site/. |
 
 ## Professional experience
 
@@ -187,7 +188,7 @@ home page (client work and internal products):
 
 ## Technical stack
 
-- **Interface:** React, Next.js, TypeScript, Tailwind CSS, React Native, Astro, Flutter, WebGL, TanStack, Material UI, GSAP
+- **Interface:** React, Next.js, TypeScript, Tailwind CSS, React Native, Astro, Flutter, WebGL, TanStack, Material UI, GSAP, Rune
 - **Services:** C#, Java, Python, Node.js, Rust, Tauri, MCP, Fastify, FastAPI, n8n, Claude Agent SDK, OpenAI API
 - **Data:** PostgreSQL, SQL Server, Supabase, Firebase, SQLite, Neon, Turso, Drizzle, pgvector
 - **Infrastructure:** Docker, Azure, Azure DevOps, Portainer, IIS, Netlify, GitHub Actions, Microsoft Entra ID, OpenTelemetry

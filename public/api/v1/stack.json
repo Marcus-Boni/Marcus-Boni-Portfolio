@@ -1,5 +1,5 @@
 {
-  "count": 41,
+  "count": 42,
   "items": [
     {
       "name": "React",
@@ -43,6 +43,10 @@
     },
     {
       "name": "GSAP",
+      "category": "frontend"
+    },
+    {
+      "name": "Rune",
       "category": "frontend"
     },
     {

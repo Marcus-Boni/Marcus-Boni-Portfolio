@@ -224,6 +224,24 @@ export const projects: Project[] = [
       duration: 24,
     },
   },
+  {
+    index: '10',
+    title: 'Faxina',
+    description: {
+      pt: 'Limpador de disco nativo e open source para Windows em Rust e Rune — encontra caches de dev, simula cada caminho e comando antes e apaga só com confirmação. O site, em Astro e Three.js, transforma o disco em cena 3D.',
+      en: 'Native, open-source Windows disk cleaner built with Rust and Rune — finds dev caches, previews every exact path and command first, and deletes only on confirmation. Its Astro and Three.js site turns the drive into a 3D scene.',
+    },
+    stack: ['Rust', 'Rune', 'Astro', 'React', 'Three.js'],
+    year: '2026',
+    url: 'https://github.com/Marcus-Boni/faxina',
+    liveUrl: 'https://marcus-boni.github.io/faxina-site/',
+    demo: {
+      video: '/demos/faxina-film.mp4',
+      preview: '/demos/faxina-preview.mp4',
+      poster: '/demos/faxina-poster.webp',
+      duration: 24,
+    },
+  },
 ]
 
 export const experience: Experience = {
@@ -473,6 +491,7 @@ export const techStack: TechItem[] = [
   { name: 'TanStack', category: 'frontend' },
   { name: 'Material UI', category: 'frontend' },
   { name: 'GSAP', category: 'frontend' },
+  { name: 'Rune', category: 'frontend' },
   { name: 'C#', category: 'backend' },
   { name: 'Java', category: 'backend' },
   { name: 'Python', category: 'backend' },
