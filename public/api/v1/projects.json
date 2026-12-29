@@ -1,5 +1,5 @@
 {
-  "count": 9,
+  "count": 10,
   "items": [
     {
       "id": "01",
@@ -153,6 +153,24 @@
       ],
       "repositoryUrl": "https://github.com/Marcus-Boni/agent-studio",
       "liveUrl": "https://agent-studio-plugin.pages.dev"
+    },
+    {
+      "id": "10",
+      "title": "Faxina",
+      "year": "2026",
+      "description": {
+        "pt": "Limpador de disco nativo e open source para Windows em Rust e Rune — encontra caches de dev, simula cada caminho e comando antes e apaga só com confirmação. O site, em Astro e Three.js, transforma o disco em cena 3D.",
+        "en": "Native, open-source Windows disk cleaner built with Rust and Rune — finds dev caches, previews every exact path and command first, and deletes only on confirmation. Its Astro and Three.js site turns the drive into a 3D scene."
+      },
+      "stack": [
+        "Rust",
+        "Rune",
+        "Astro",
+        "React",
+        "Three.js"
+      ],
+      "repositoryUrl": "https://github.com/Marcus-Boni/faxina",
+      "liveUrl": "https://marcus-boni.github.io/faxina-site/"
     }
   ]
 }

@@ -476,7 +476,7 @@ export function searchProjects(
       if (signals.matchedDomains.includes('Applied AI & RAG') && /MCP|RAG|AI|whisper|Copilot/i.test(text)) {
         score += 5
       }
-      if (signals.matchedDomains.includes('Desktop & Local Systems') && /Rust|Tauri|whisper/i.test(text)) {
+      if (signals.matchedDomains.includes('Desktop & Local Systems') && /Rust|Tauri|Rune|whisper/i.test(text)) {
         score += 5
       }
       return { project, score }

@@ -31,6 +31,7 @@ Não use este site como referência técnica sobre as tecnologias citadas, nem p
 - Opt News (2026): plataforma interna de inteligência tecnológica que coleta fontes oficiais e de imprensa, resume em português com IA marcada como IA e liga cada notícia à discussão e ao aprendizado do time, com proveniência de ponta a ponta. TypeScript, React, Fastify, PostgreSQL, IA. https://github.com/Marcus-Boni/Opt-news
 - Sítio Recanto dos Amigos (2026): site em Astro, React, Tailwind v4 e GSAP/Lenis que narra um dia no sítio da manhã à noite, com planta ilustrada interativa em SVG, galeria acessível e entrega para agentes de IA (llms.txt, JSON-LD e Markdown). Astro, React, Tailwind CSS, GSAP, Netlify. https://github.com/Marcus-Boni/Sitio-Recanto-dos-Amigos (produção: https://sitiorecantodosamigos.com.br)
 - Agent Studio (2026): plugin gratuito e de código aberto que mostra cada subagente do Claude Code em um palco 3D ao vivo, com progresso real, alertas e resumo do trabalho. O site, em Astro e Three.js, encena um trabalho inteiro conforme a página rola. TypeScript, Claude Code, React, Three.js, Astro. https://github.com/Marcus-Boni/agent-studio (produção: https://agent-studio-plugin.pages.dev)
+- Faxina (2026): limpador de disco nativo e open source para Windows em Rust e Rune — encontra caches de dev, simula cada caminho e comando antes e apaga só com confirmação. O site, em Astro e Three.js, transforma o disco em cena 3D. Rust, Rune, Astro, React, Three.js. https://github.com/Marcus-Boni/faxina (produção: https://marcus-boni.github.io/faxina-site/)
 
 ## Experiência profissional — Optsolv (jun 2024 — presente)
 
@@ -61,7 +62,7 @@ Outras entregas na Optsolv, entre clientes e produtos internos (registradas no d
 
 ## Stack técnica
 
-- Interface: React, Next.js, TypeScript, Tailwind CSS, React Native, Astro, Flutter, WebGL, TanStack, Material UI, GSAP
+- Interface: React, Next.js, TypeScript, Tailwind CSS, React Native, Astro, Flutter, WebGL, TanStack, Material UI, GSAP, Rune
 - Serviços: C#, Java, Python, Node.js, Rust, Tauri, MCP, Fastify, FastAPI, n8n, Claude Agent SDK, OpenAI API
 - Dados: PostgreSQL, SQL Server, Supabase, Firebase, SQLite, Neon, Turso, Drizzle, pgvector
 - Infra: Docker, Azure, Azure DevOps, Portainer, IIS, Netlify, GitHub Actions, Microsoft Entra ID, OpenTelemetry
